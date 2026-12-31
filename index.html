@@ -312,9 +312,15 @@ nav.bottom button.sel svg{color:var(--accent-2)}
 .tat-handle{position:absolute;width:46px;height:46px;border-radius:50%;background:var(--grad);border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff;z-index:4;touch-action:none;cursor:grab}
 .tat-handle svg{width:23px;height:23px;pointer-events:none}
 .tat-handle:active{cursor:grabbing}
-.handle-rot{left:50%;top:-58px;transform:translateX(-50%)}
-.handle-rot::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:14px;background:#fff;transform:translateX(-50%);box-shadow:0 0 4px rgba(0,0,0,.6)}
+.handle-rot{left:50%;top:-66px;transform:translateX(-50%)}
+.handle-rot::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:22px;background:#fff;transform:translateX(-50%);box-shadow:0 0 4px rgba(0,0,0,.6)}
 .handle-size{right:-24px;bottom:-24px;cursor:nwse-resize}
+.tat-handle.side{width:34px;height:34px;background:var(--surface);border:2px solid var(--accent-2);color:var(--accent-2)}
+.tat-handle.side svg{width:19px;height:19px}
+.handle-sx-r{right:-18px;top:50%;transform:translateY(-50%);cursor:ew-resize}
+.handle-sx-l{left:-18px;top:50%;transform:translateY(-50%);cursor:ew-resize}
+.handle-sy-b{bottom:-18px;left:50%;transform:translateX(-50%);cursor:ns-resize}
+.handle-sy-t{top:-18px;left:50%;transform:translateX(-50%);cursor:ns-resize}
 .place-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .place-bar .btn{flex:1 1 100px;min-height:46px;font-size:13.5px;padding:8px 10px}
 .place-readout{margin-top:10px;font-size:13px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;text-align:center;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px}
@@ -521,7 +527,7 @@ select.engine-select{width:100%;background:var(--surface-2);border:1px solid var
 
     <div class="step-title" id="step3Title"><div class="step-num">3</div><h2>Placement sur la photo</h2><p>Directement au doigt</p></div>
     <div class="card">
-      <p class="note"><strong style="color:var(--text)">Tout se règle au doigt, directement sur l'image ci-dessous.</strong> Glisse le tatouage pour le déplacer. Pince à deux doigts sur le tatouage pour zoomer et tourner. Ou tire la poignée violette en bas à droite du cadre pour l'agrandir, et la poignée ronde du haut pour le faire pivoter. Dès qu'un tatouage est posé, son cadre et ses poignées sont visibles : il est toujours modifiable. Les curseurs plus bas suivent tes gestes en direct — et les gestes suivent les curseurs.</p>
+      <p class="note"><strong style="color:var(--text)">Tout se règle au doigt, directement sur l'image ci-dessous.</strong> Glisse le tatouage pour le déplacer. Pince à deux doigts sur le tatouage pour zoomer et tourner. Ou tire la poignée violette en bas à droite du cadre pour l'agrandir, et la poignée ronde du haut pour le faire pivoter. <strong style="color:var(--text)">Les quatre poignées orange au milieu des côtés étirent le tatouage dans un seul sens</strong> : celles de droite et de gauche pour la largeur, celles du haut et du bas pour la hauteur — la déformation est libre, indépendante du zoom, pour suivre la forme du corps. Dès qu'un tatouage est posé, son cadre et ses poignées sont visibles : il est toujours modifiable. Les curseurs plus bas suivent tes gestes en direct — et les gestes suivent les curseurs.</p>
       <div class="place-zone mt no-photo" id="placeZone">
         <img id="placePhoto" alt="Photo du client, avec le tatouage posé dessus">
         <div id="tatBox" class="hidden">
@@ -530,8 +536,12 @@ select.engine-select{width:100%;background:var(--surface-2);border:1px solid var
           <span class="tat-corner tl"></span><span class="tat-corner tr"></span><span class="tat-corner bl"></span><span class="tat-corner br"></span>
           <div class="tat-handle handle-rot" id="handleRot" role="button" aria-label="Tourner le tatouage : glisse cette poignée pour le faire pivoter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></div>
           <div class="tat-handle handle-size" id="handleSize" role="button" aria-label="Redimensionner le tatouage : tire cette poignée pour zoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+          <div class="tat-handle side handle-sx-r" id="handleStretchR" role="button" aria-label="Étirer en largeur : tire cette poignée vers la droite ou la gauche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 8 22 12 18 16"/><polyline points="6 8 2 12 6 16"/><line x1="2" y1="12" x2="22" y2="12"/></svg></div>
+          <div class="tat-handle side handle-sx-l" id="handleStretchL" role="button" aria-label="Étirer en largeur : tire cette poignée vers la gauche ou la droite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 8 22 12 18 16"/><polyline points="6 8 2 12 6 16"/><line x1="2" y1="12" x2="22" y2="12"/></svg></div>
+          <div class="tat-handle side handle-sy-b" id="handleStretchB" role="button" aria-label="Étirer en hauteur : tire cette poignée vers le bas ou le haut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 18 12 22 16 18"/><polyline points="8 6 12 2 16 6"/><line x1="12" y1="2" x2="12" y2="22"/></svg></div>
+          <div class="tat-handle side handle-sy-t" id="handleStretchT" role="button" aria-label="Étirer en hauteur : tire cette poignée vers le haut ou le bas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 18 12 22 16 18"/><polyline points="8 6 12 2 16 6"/><line x1="12" y1="2" x2="12" y2="22"/></svg></div>
         </div>
-        <div class="place-empty" id="placeEmpty">Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : le tatouage apparaîtra ici, entouré de ses poignées, prêt à être déplacé, zoomé et tourné au doigt.</div>
+        <div class="place-empty" id="placeEmpty">Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : le tatouage apparaîtra ici, entouré de ses poignées, prêt à être déplacé, zoomé, étiré et tourné au doigt.</div>
       </div>
       <div class="place-bar">
         <button class="btn" id="btnSizeMinus" type="button">− Plus petit</button>
@@ -539,10 +549,13 @@ select.engine-select{width:100%;background:var(--surface-2);border:1px solid var
         <button class="btn" id="btnRotMinus" type="button">Tourner −15°</button>
         <button class="btn" id="btnRotPlus" type="button">Tourner +15°</button>
         <button class="btn" id="btnCenterTat" type="button">Centrer</button>
+        <button class="btn" id="btnStretchReset" type="button">Étirement 100 %</button>
       </div>
       <p class="place-readout" id="placeReadout"></p>
       <div class="sliders mt">
         <div class="slider-row"><label for="sSize">Taille</label><input type="range" id="sSize" min="10" max="110" value="45"><output id="oSize">45 %</output></div>
+        <div class="slider-row"><label for="sStretchX">Étirement largeur</label><input type="range" id="sStretchX" min="30" max="300" value="100"><output id="oStretchX">100 %</output></div>
+        <div class="slider-row"><label for="sStretchY">Étirement hauteur</label><input type="range" id="sStretchY" min="30" max="300" value="100"><output id="oStretchY">100 %</output></div>
         <div class="slider-row"><label for="sRot">Rotation</label><input type="range" id="sRot" min="-180" max="180" value="0"><output id="oRot">0°</output></div>
         <div class="slider-row"><label for="sTilt">Inclinaison</label><input type="range" id="sTilt" min="-45" max="45" value="0"><output id="oTilt">0°</output></div>
         <div class="slider-row"><label for="sOp">Opacité</label><input type="range" id="sOp" min="20" max="100" value="92"><output id="oOp">92 %</output></div>
@@ -596,6 +609,15 @@ select.engine-select{width:100%;background:var(--surface-2);border:1px solid var
       <button class="btn" id="btnResultDl" type="button">Télécharger l'après</button>
     </div>
     <p class="note mt">C'est cette image « après » — avec tes retouches de l'étape 4 — qui part dans le rendu « Sur la personne » à l'étape 6 et dans le projet enregistré à l'étape 7.</p>
+    <div class="card mt">
+      <h3 class="way-title">Continuer sur le résultat</h3>
+      <p class="note"><strong style="color:var(--text)">Le résultat n'est pas une image figée.</strong> « Ajuster le tatouage » rouvre l'éditeur de l'étape 3 — positionner, déplacer, agrandir, étirer, tourner — et le résultat ci-dessus se met à jour en direct. Et avec un prompt, tu modifies le résultat lui-même : si une zone est entourée à l'étape 4, la modification s'applique à cette zone ; sinon, elle s'applique à toute l'image. Chaque modification devient la nouvelle base : enchaîne autant de fois que tu veux — l'historique et l'annulation de l'étape 4 s'appliquent aussi aux modifications faites ici.</p>
+      <button class="btn mt" id="btnResultEdit" type="button" style="width:100%;min-height:52px">Ajuster le tatouage (position, taille, étirement, rotation)</button>
+      <label class="field-label" for="resultPrompt">Modifier le résultat par prompt</label>
+      <textarea id="resultPrompt" placeholder="Ex. : ajoute des éclats rouges autour du motif, rends l'encre plus noire, mets un loup à la place…"></textarea>
+      <p class="engine-line" id="engineLineResult"></p>
+      <button class="btn primary mt" id="btnResultPrompt" type="button" style="width:100%;min-height:54px;font-size:16px">Modifier par prompt</button>
+    </div>
 
     <div class="step-title"><div class="step-num">6</div><h2>Les 3 rendus</h2><p>Traitement local, sur l'appareil</p></div>
     <button class="btn primary" id="btnGenerate" type="button" style="width:100%;min-height:56px;font-size:16px">
@@ -1075,7 +1097,7 @@ function refreshEngineUI() {
       ? "Moteur actif : Ma clé API — OpenAI (qualité IA). « Générer le motif » et la retouche par zone passent par ta clé ; en cas d'échec, repli automatique sur le moteur local."
       : "Moteur actif : Ma clé API — OpenAI, mais aucune clé n'est enregistrée : la génération utilise le moteur local en attendant. Ajoute ta clé dans les Réglages (icône en haut à droite).")
     : "Moteur actif : Moteur local (inclus) — génération sur l'appareil, gratuite, sans compte. Rendu stylisé, pas une vraie IA. Change de moteur dans les Réglages (icône en haut à droite).";
-  ["engineLineC", "engineLineZone", "setEngineStatus"].forEach((id) => { const el = $(id); if (el) el.textContent = txt; });
+  ["engineLineC", "engineLineZone", "engineLineResult", "setEngineStatus"].forEach((id) => { const el = $(id); if (el) el.textContent = txt; });
   const bl = $("setEngineLocal"), ba = $("setEngineApi");
   if (bl) bl.classList.toggle("sel", engineCfg.engine === "local");
   if (ba) ba.classList.toggle("sel", engineCfg.engine === "api");
@@ -1215,6 +1237,7 @@ function buildApiMask(W, H, zone) {
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = "destination-out";
+  if (!zone) { ctx.fillRect(0, 0, W, H); return c; }
   ctx.beginPath();
   if (zone.circle) ctx.arc(zone.circle.x, zone.circle.y, zone.circle.r, 0, Math.PI * 2);
   else {
@@ -1254,7 +1277,7 @@ const state = {
   motif: null,
   motifImg: null,
   style: "Trash Polka",
-  settings: { x: 0.5, y: 0.45, size: 0.45, rotation: 0, tilt: 0, opacity: 0.92, blend: "multiply" },
+  settings: { x: 0.5, y: 0.45, size: 0.45, stretchX: 1, stretchY: 1, rotation: 0, tilt: 0, opacity: 0.92, blend: "multiply" },
   compare: 0,
   renders: { stencil: null, realiste: null, pose: null }
 };
@@ -1683,8 +1706,8 @@ function drawComposite(canvas, photoImg, flashImg, s, beforePct) {
   const lctx = layer.getContext("2d");
   if (!lctx) return;
   lctx.drawImage(photoImg, 0, 0, W, H);
-  const fw = s.size * W;
-  const fh = (fw * flashImg.naturalHeight) / flashImg.naturalWidth;
+  const fw = s.size * W * (s.stretchX || 1);
+  const fh = ((s.size * W) / ((flashImg.naturalWidth || 1) / (flashImg.naturalHeight || 1))) * (s.stretchY || 1);
   lctx.save();
   lctx.globalAlpha = s.opacity;
   lctx.globalCompositeOperation = s.blend === "normal" ? "source-over" : s.blend;
@@ -1787,6 +1810,8 @@ function bindSlider(id, out, fmt, apply) {
   $(id).addEventListener("change", () => onWorkChanged());
 }
 bindSlider("sSize", "oSize", (v) => v + " %", (v) => { state.settings.size = v / 100; });
+bindSlider("sStretchX", "oStretchX", (v) => v + " %", (v) => { state.settings.stretchX = v / 100; });
+bindSlider("sStretchY", "oStretchY", (v) => v + " %", (v) => { state.settings.stretchY = v / 100; });
 bindSlider("sRot", "oRot", (v) => v + "°", (v) => { state.settings.rotation = v; });
 bindSlider("sTilt", "oTilt", (v) => v + "°", (v) => { state.settings.tilt = v; });
 bindSlider("sOp", "oOp", (v) => v + " %", (v) => { state.settings.opacity = v / 100; });
@@ -1794,6 +1819,12 @@ function syncSliders() {
   const s = state.settings;
   $("sSize").value = Math.round(s.size * 100);
   $("oSize").textContent = Math.round(s.size * 100) + " %";
+  const stx = Math.round((s.stretchX || 1) * 100);
+  $("sStretchX").value = stx;
+  $("oStretchX").textContent = stx + " %";
+  const sty = Math.round((s.stretchY || 1) * 100);
+  $("sStretchY").value = sty;
+  $("oStretchY").textContent = sty + " %";
   const rot = Math.round(s.rotation);
   $("sRot").value = rot;
   $("oRot").textContent = rot + "°";
@@ -1804,7 +1835,7 @@ function syncSliders() {
   $("oOp").textContent = Math.round(s.opacity * 100) + " %";
   const ro = $("placeReadout");
   if (ro) ro.textContent = state.motifImg
-    ? "Taille " + Math.round(s.size * 100) + " % · Rotation " + rot + "° · Inclinaison " + tilt + "° · Opacité " + Math.round(s.opacity * 100) + " % · Position " + Math.round(s.x * 100) + " % / " + Math.round(s.y * 100) + " %"
+    ? "Taille " + Math.round(s.size * 100) + " % · Étirement " + stx + " % / " + sty + " % · Rotation " + rot + "° · Inclinaison " + tilt + "° · Opacité " + Math.round(s.opacity * 100) + " % · Position " + Math.round(s.x * 100) + " % / " + Math.round(s.y * 100) + " %"
     : "";
 }
 
@@ -1813,15 +1844,23 @@ function syncSliders() {
    cadre et de poignées. Gestes directs sur l'image :
    - 1 doigt sur le tatouage (ou sur la photo) : déplacer
    - 2 doigts : pincer pour zoomer, tourner pour pivoter, glisser pour déplacer
-   - poignée ronde du haut : rotation ; poignée d'angle : redimensionnement
+   - poignée ronde du haut : rotation ; poignée d'angle : redimensionnement uniforme
+   - poignées orange au milieu des côtés : étirement libre, largeur ou hauteur seule
    - molette : zoom. Curseurs et gestes restent synchronisés dans les deux sens. */
 function applyPlaceTransform() {
   const box = $("tatBox"), img = $("tatImg");
   if (!box || box.classList.contains("hidden")) return;
   const s = state.settings;
-  box.style.width = (s.size * 100) + "%";
+  const sx = s.stretchX || 1, sy = s.stretchY || 1;
+  box.style.width = (s.size * sx * 100) + "%";
   box.style.left = (s.x * 100) + "%";
   box.style.top = (s.y * 100) + "%";
+  if (state.photoImg && state.motifImg) {
+    const ar = (state.motifImg.naturalWidth || 1) / (state.motifImg.naturalHeight || 1);
+    const zoneAr = (state.photoImg.naturalWidth || 1) / (state.photoImg.naturalHeight || 1);
+    box.style.height = ((s.size * sy * zoneAr) / ar * 100) + "%";
+    img.style.height = "100%";
+  }
   box.style.transform = "translate(-50%,-50%) rotate(" + s.rotation + "deg) skewX(" + s.tilt + "deg)";
   img.style.opacity = s.opacity;
   img.style.mixBlendMode = s.blend;
@@ -1840,8 +1879,8 @@ function refreshPlaceEditor() {
   empty.classList.toggle("gone", ready);
   if (!ready) {
     empty.textContent = hasPhoto
-      ? "La photo est là. Choisis un tatouage à l'étape 2 (bibliothèque, photo importée ou description) : il apparaîtra ici, entouré de ses poignées, prêt à être déplacé, zoomé et tourné au doigt."
-      : "Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : le tatouage apparaîtra ici, entouré de ses poignées, prêt à être déplacé, zoomé et tourné au doigt.";
+      ? "La photo est là. Choisis un tatouage à l'étape 2 (bibliothèque, photo importée ou description) : il apparaîtra ici, entouré de ses poignées, prêt à être déplacé, zoomé, étiré et tourné au doigt."
+      : "Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : le tatouage apparaîtra ici, entouré de ses poignées, prêt à être déplacé, zoomé, étiré et tourné au doigt.";
   } else if (state.motif && tat.getAttribute("src") !== state.motif.src) {
     tat.src = state.motif.src;
   }
@@ -1861,9 +1900,10 @@ function queuePlaceSync() {
 (function placeGestures() {
   const zone = $("placeZone"), box = $("tatBox");
   const handleSize = $("handleSize"), handleRot = $("handleRot");
+  const hSR = $("handleStretchR"), hSL = $("handleStretchL"), hSB = $("handleStretchB"), hST = $("handleStretchT");
   if (!zone || !box || !handleSize || !handleRot) return;
   const pointers = new Map();
-  let mode = "move"; /* move | size | rotate */
+  let mode = "move"; /* move | size | rotate | stretchR | stretchL | stretchB | stretchT */
   let lastPinch = 0, lastAngle = 0, lastMid = null;
   function ready() { return !!(state.photoImg && state.motifImg); }
   function zonePos(e) {
@@ -1880,6 +1920,17 @@ function queuePlaceSync() {
     };
   }
   function normRot(v) { v = ((v + 180) % 360 + 360) % 360 - 180; return Math.round(v * 10) / 10; }
+  /* Coordonnées du pointeur dans le repère du tatouage (rotation et inclinaison retirées) */
+  function localPt(p) {
+    const s = state.settings;
+    const c = centerPx(p);
+    const rot = -s.rotation * Math.PI / 180;
+    const dx = p.px - c.x, dy = p.py - c.y;
+    let lx = dx * Math.cos(rot) - dy * Math.sin(rot);
+    let ly = dx * Math.sin(rot) + dy * Math.cos(rot);
+    lx = lx - Math.tan(s.tilt * Math.PI / 180) * ly;
+    return { lx: lx, ly: ly };
+  }
   zone.addEventListener("pointerdown", (e) => {
     if (!ready()) {
       if (pointers.size === 0) toast(state.photoImg ? "Choisis d'abord un tatouage à l'étape 2 : il se posera ici, prêt à être manipulé au doigt." : "Ajoute d'abord une photo (étape 1) et un tatouage (étape 2).");
@@ -1890,7 +1941,13 @@ function queuePlaceSync() {
     pointers.set(e.pointerId, zonePos(e));
     if (pointers.size === 1) {
       const t = e.target;
-      mode = (t && handleSize.contains(t)) ? "size" : (t && handleRot.contains(t)) ? "rotate" : "move";
+      mode = (t && handleSize.contains(t)) ? "size"
+        : (t && handleRot.contains(t)) ? "rotate"
+        : (t && hSR && hSR.contains(t)) ? "stretchR"
+        : (t && hSL && hSL.contains(t)) ? "stretchL"
+        : (t && hSB && hSB.contains(t)) ? "stretchB"
+        : (t && hST && hST.contains(t)) ? "stretchT"
+        : "move";
     } else if (pointers.size === 2) {
       mode = "pinch";
       const ps = pinchState(); lastPinch = ps.d; lastAngle = ps.a; lastMid = ps.m;
@@ -1914,22 +1971,28 @@ function queuePlaceSync() {
       }
       lastPinch = ps.d; lastAngle = ps.a; lastMid = ps.m;
     } else if (mode === "size") {
-      const c = centerPx(p);
-      const rot = -s.rotation * Math.PI / 180;
-      const dx = p.px - c.x, dy = p.py - c.y;
-      let lx = dx * Math.cos(rot) - dy * Math.sin(rot);
-      let ly = dx * Math.sin(rot) + dy * Math.cos(rot);
-      const tiltRad = s.tilt * Math.PI / 180;
-      lx = lx - Math.tan(tiltRad) * ly;
+      const lp = localPt(p);
+      const lx = lp.lx, ly = lp.ly;
       const fw = s.size * p.w;
       const ar = (state.motifImg.naturalWidth || 1) / (state.motifImg.naturalHeight || 1);
       const fh = fw / ar;
-      const hw = fw / 2, hh = fh / 2;
+      const hw = (fw * (s.stretchX || 1)) / 2, hh = (fh * (s.stretchY || 1)) / 2;
       const denom = hw * hw + hh * hh;
       if (denom > 0) {
         const k = (lx * hw + ly * hh) / denom;
         if (k > 0.05) s.size = Math.min(1.1, Math.max(0.1, s.size * k));
       }
+    } else if (mode === "stretchR" || mode === "stretchL" || mode === "stretchB" || mode === "stretchT") {
+      const lp = localPt(p);
+      const ar = (state.motifImg.naturalWidth || 1) / (state.motifImg.naturalHeight || 1);
+      const fwU = s.size * p.w;
+      const fw = fwU * (s.stretchX || 1);
+      const fh = (fwU / ar) * (s.stretchY || 1);
+      const clampStretch = (v) => Math.min(3, Math.max(0.3, Math.round(v * 100) / 100));
+      if (mode === "stretchR" && fw > 8 && lp.lx > 4) s.stretchX = clampStretch((s.stretchX || 1) * (lp.lx / (fw / 2)));
+      else if (mode === "stretchL" && fw > 8 && lp.lx < -4) s.stretchX = clampStretch((s.stretchX || 1) * (-lp.lx / (fw / 2)));
+      else if (mode === "stretchB" && fh > 8 && lp.ly > 4) s.stretchY = clampStretch((s.stretchY || 1) * (lp.ly / (fh / 2)));
+      else if (mode === "stretchT" && fh > 8 && lp.ly < -4) s.stretchY = clampStretch((s.stretchY || 1) * (-lp.ly / (fh / 2)));
     } else if (mode === "rotate") {
       const c = centerPx(p);
       const ang = Math.atan2(p.py - c.y, p.px - c.x) * 180 / Math.PI;
@@ -1978,6 +2041,7 @@ function queuePlaceSync() {
   stepBtn("btnRotMinus", (s) => { s.rotation = Math.max(-180, Math.min(180, normRot(s.rotation - 15))); });
   stepBtn("btnRotPlus", (s) => { s.rotation = Math.max(-180, Math.min(180, normRot(s.rotation + 15))); });
   stepBtn("btnCenterTat", (s) => { s.x = 0.5; s.y = 0.45; });
+  stepBtn("btnStretchReset", (s) => { s.stretchX = 1; s.stretchY = 1; });
 })();
 
 /* ================= Stencil professionnel (dégradé + contours) ================= */
@@ -2713,14 +2777,11 @@ function updateZoneState() {
 $("btnZoneClear").addEventListener("click", () => { lassoPts = []; drawLasso(); updateZoneState(); });
 
 /* --- Retouche de zone : moteur local, masque doux, reste de l'image intact --- */
-$("btnZoneApply").addEventListener("click", async () => {
-  if (workBusy) return;
-  if (!workReady()) { toast("Ajoute d'abord une photo (étape 1) et un tatouage (étape 2)."); return; }
-  if (!lassoPts.length) { toast("Entoure d'abord la zone à modifier, au doigt, sur l'image de travail ci-dessus."); return; }
-  const prompt = $("zonePrompt").value.trim();
-  if (!prompt) { toast("Décris le changement à faire dans la zone (le champ juste au-dessus), puis applique."); $("zonePrompt").focus(); return; }
+/* Retouche par prompt, partagée entre l'étape 4 (zone entourée obligatoire)
+   et l'étape 5 (résultat : zone entourée si elle existe, sinon image entière).
+   Le résultat devient la nouvelle base de la pile : enchaînable, annulable. */
+async function performRetouch(prompt, useLasso, btn) {
   workBusy = true;
-  const btn = $("btnZoneApply");
   const label = btn.textContent;
   btn.disabled = true;
   btn.textContent = "Retouche en cours…";
@@ -2728,7 +2789,7 @@ $("btnZoneApply").addEventListener("click", async () => {
     if (!workStack.length) workStack = [currentPoseDataUrl()];
     const baseImg = await loadImage(workStack[workStack.length - 1]);
     const W = baseImg.naturalWidth, H = baseImg.naturalHeight;
-    const zone = zoneFromLasso(W, H);
+    const zone = useLasso ? zoneFromLasso(W, H) : null;
     let apiDone = false;
     if (apiReady()) {
       btn.textContent = "Retouche IA en cours (OpenAI)…";
@@ -2745,7 +2806,7 @@ $("btnZoneApply").addEventListener("click", async () => {
         drawResult();
         renderEditHistory();
         updateZoneState();
-        toast("Retouche IA appliquée à la zone : « " + prompt + " » (via ta clé OpenAI). L'image mise à jour devient ta nouvelle base — compare-la à l'étape 5, ou continue à la retoucher.");
+        toast("Retouche IA appliquée " + (zone ? "à la zone" : "à toute l'image") + " : « " + prompt + " » (via ta clé OpenAI). L'image mise à jour devient ta nouvelle base — compare-la à l'étape 5, ou continue à la retoucher.");
         apiDone = true;
       } catch (e) {
         toast("L'API OpenAI n'a pas répondu (" + apiErrText(e) + "). Repli sur le moteur local pour cette retouche.");
@@ -2765,7 +2826,7 @@ $("btnZoneApply").addEventListener("click", async () => {
     if (key) {
       const st = STYLE_INDEX[state.style];
       const mImg = await loadImage(motifSrc(st, SUBJECTS[key]));
-      const b = zone.bbox;
+      const b = zone ? zone.bbox : { x: W * 0.19, y: H * 0.19, w: W * 0.62, h: H * 0.62 };
       const sc = Math.min(b.w / mImg.naturalWidth, b.h / mImg.naturalHeight);
       const dw = mImg.naturalWidth * sc, dh = mImg.naturalHeight * sc;
       tctx.save();
@@ -2778,14 +2839,18 @@ $("btnZoneApply").addEventListener("click", async () => {
     mask.width = W; mask.height = H;
     const mctx = mask.getContext("2d");
     mctx.fillStyle = "#ffffff";
-    mctx.beginPath();
-    if (zone.circle) { mctx.arc(zone.circle.x, zone.circle.y, zone.circle.r, 0, Math.PI * 2); }
-    else {
-      mctx.moveTo(zone.path[0].x, zone.path[0].y);
-      zone.path.forEach((p) => mctx.lineTo(p.x, p.y));
-      mctx.closePath();
+    if (!zone) {
+      mctx.fillRect(0, 0, W, H);
+    } else {
+      mctx.beginPath();
+      if (zone.circle) { mctx.arc(zone.circle.x, zone.circle.y, zone.circle.r, 0, Math.PI * 2); }
+      else {
+        mctx.moveTo(zone.path[0].x, zone.path[0].y);
+        zone.path.forEach((p) => mctx.lineTo(p.x, p.y));
+        mctx.closePath();
+      }
+      mctx.fill();
     }
-    mctx.fill();
     const soft = document.createElement("canvas");
     soft.width = W; soft.height = H;
     const sctx = soft.getContext("2d");
@@ -2808,15 +2873,38 @@ $("btnZoneApply").addEventListener("click", async () => {
     drawResult();
     renderEditHistory();
     updateZoneState();
-    toast("Retouche appliquée à la zone : « " + prompt + " ». L'image mise à jour devient ta nouvelle base — compare-la à l'étape 5, ou continue à la retoucher.");
+    toast("Retouche appliquée " + (zone ? "à la zone" : "à toute l'image") + " : « " + prompt + " ». L'image mise à jour devient ta nouvelle base — compare-la à l'étape 5, ou continue à la retoucher.");
     }
   } catch (e) {
-    toast("La retouche a échoué sur cet appareil. Réessaie avec une zone plus petite.");
+    toast("La retouche a échoué sur cet appareil. Réessaie.");
   } finally {
     workBusy = false;
     btn.disabled = false;
     btn.textContent = label;
   }
+}
+$("btnZoneApply").addEventListener("click", async () => {
+  if (workBusy) return;
+  if (!workReady()) { toast("Ajoute d'abord une photo (étape 1) et un tatouage (étape 2)."); return; }
+  if (!lassoPts.length) { toast("Entoure d'abord la zone à modifier, au doigt, sur l'image de travail ci-dessus."); return; }
+  const prompt = $("zonePrompt").value.trim();
+  if (!prompt) { toast("Décris le changement à faire dans la zone (le champ juste au-dessus), puis applique."); $("zonePrompt").focus(); return; }
+  await performRetouch(prompt, true, $("btnZoneApply"));
+});
+/* --- Étape 5 : modifier le résultat par prompt, et rouvrir l'éditeur dessus --- */
+$("btnResultPrompt").addEventListener("click", async () => {
+  if (workBusy) return;
+  if (!workReady()) { toast("Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : le résultat apparaîtra ici."); return; }
+  const prompt = $("resultPrompt").value.trim();
+  if (!prompt) { toast("Décris la modification à appliquer au résultat dans le champ ci-dessus, puis touche « Modifier par prompt »."); $("resultPrompt").focus(); return; }
+  await performRetouch(prompt, lassoPts.length >= 2, $("btnResultPrompt"));
+});
+$("btnResultEdit").addEventListener("click", () => {
+  if (!workReady()) { toast("Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : le résultat apparaîtra ici."); return; }
+  if (workStack.length > 1) toast("Éditeur rouvert à l'étape 3. Attention : réajuster le placement repart du tatouage posé et abandonne les retouches déjà appliquées au résultat.");
+  else toast("Éditeur rouvert à l'étape 3 : déplace, agrandis, étire et tourne le tatouage — le résultat se met à jour en direct.");
+  const t3 = $("step3Title");
+  if (t3) setTimeout(() => t3.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
 });
 $("btnUndoEdit").addEventListener("click", () => {
   if (workStack.length <= 1) {
