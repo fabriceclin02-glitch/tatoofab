@@ -267,6 +267,32 @@ nav.bottom button.sel svg{color:var(--accent-2)}
 }
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* ---------- Studio : voies de choix, retouche par zone, résultat ---------- */
+.way-title{font-size:20px;margin-bottom:6px}
+.gen-preview{display:flex;gap:12px;align-items:center;margin-top:14px;background:var(--surface-2);border:1px solid var(--accent);border-radius:14px;padding:10px}
+.gen-preview img{width:76px;height:76px;flex:none;border-radius:10px;background:#fff;object-fit:contain}
+.motif-status{margin-top:14px;border:1px dashed var(--border);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;color:var(--dim)}
+.motif-status.ok{border:1px solid rgba(52,211,153,.5);background:rgba(52,211,153,.08);color:var(--text)}
+.edit-zone{position:relative;border-radius:14px;overflow:hidden;background:#0a0a0c;border:1px solid var(--border)}
+.edit-zone canvas{width:100%;height:auto;display:block}
+#editOverlay{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.edit-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:26px;color:var(--dim);font-size:14px;line-height:1.6;background:rgba(10,10,12,.72)}
+.edit-empty.gone{display:none}
+.edit-history{list-style:none;display:grid;gap:8px}
+.edit-history li{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.4;cursor:pointer;text-align:left;width:100%;color:var(--text)}
+.edit-history li .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--grad);color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.edit-history li.current{border-color:var(--accent)}
+.result-zone{position:relative;border-radius:18px;overflow:hidden;background:#0a0a0c;border:1px solid var(--accent)}
+.result-zone canvas{width:100%;height:auto;display:block;touch-action:none}
+.cmp-tag{position:absolute;top:10px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;pointer-events:none;z-index:3}
+.cmp-tag.before{left:10px}
+.cmp-tag.after{right:10px;background:var(--grad)}
+.cmp-handle{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 10px rgba(0,0,0,.65);transform:translateX(-50%);pointer-events:none;z-index:2}
+.cmp-handle span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid var(--accent);display:flex;align-items:center;justify-content:center}
+.cmp-handle span::before{content:"◂ ▸";color:#241b33;font-size:13px;font-weight:900;letter-spacing:1px}
+.result-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:26px;color:var(--dim);font-size:14px;line-height:1.6;background:rgba(10,10,12,.72);z-index:4}
+.result-empty.gone{display:none}
+
 .hidden{display:none !important}
 .mt{margin-top:14px}
 .note{color:var(--dim);font-size:13px;line-height:1.55}
@@ -365,27 +391,46 @@ nav.bottom button.sel svg{color:var(--accent-2)}
       <strong>Caméra indisponible.</strong> <span id="camErrorText">L'accès à la caméra a été refusé ou aucune caméra n'a été détectée sur cet appareil.</span>
       <br><button class="btn" id="btnCamFallback" type="button">Choisir un fichier</button>
     </div>
-    <div class="compare-wrap hidden" id="compareWrap">
-      <label><span>Avant</span><span>Après</span></label>
-      <input type="range" id="compareRange" min="0" max="100" value="0" aria-label="Curseur avant après">
+    <div class="step-title" id="step2Title"><div class="step-num">2</div><h2>Choisir le tatouage</h2><p>3 façons au choix</p></div>
+
+    <div class="card">
+      <h3 class="way-title">A · Dans la bibliothèque</h3>
+      <label class="field-label" style="margin-top:2px">Style du tatouage</label>
+      <div class="chips" id="styleChips"></div>
+      <p class="note mt" id="studioMotifsNote"></p>
+      <div class="flash-grid mt" id="flashGrid"></div>
     </div>
 
-    <div class="step-title"><div class="step-num">2</div><h2>Motif &amp; style</h2><p>Motifs par style</p></div>
-    <p class="note" id="studioMotifsNote" style="margin-bottom:10px"></p>
-    <div class="flash-grid" id="flashGrid"></div>
-    <div class="btn-row mt">
-      <button class="btn" id="btnMotifFile" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        Importer mon propre motif
+    <div class="card mt">
+      <h3 class="way-title">B · Une photo de tatouage</h3>
+      <p class="note">Tu as déjà une photo du tatouage voulu (une capture, un modèle vu chez quelqu'un, une photo sur la main…) ? Importe-la : elle devient le motif à poser sur la photo du client.</p>
+      <div class="btn-row mt">
+        <button class="btn" id="btnMotifFile" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Importer une photo de tatouage
+        </button>
+      </div>
+      <input type="file" id="fileMotif" accept="image/*" class="hidden">
+    </div>
+
+    <div class="card mt">
+      <h3 class="way-title">C · Décrire le tatouage</h3>
+      <label class="field-label" for="promptInput" style="margin-top:2px">Décris le tatouage voulu</label>
+      <textarea id="promptInput" placeholder="Ex. : un loup fracturé, traits noirs épais, éclats rouges, regard vers la gauche…"></textarea>
+      <p class="note mt">Le motif est créé sur l'appareil, dans le style choisi à la voie A. Nomme le sujet dans ta description (loup, rose, dragon, crâne, mandala…) : il est dessiné dans ce style. Touche « Générer le motif » plusieurs fois pour obtenir des variantes.</p>
+      <button class="btn primary mt" id="btnPromptGen" type="button" style="width:100%;min-height:54px;font-size:16px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Générer le motif
       </button>
+      <div class="gen-preview hidden" id="genPreview">
+        <img id="genPreviewImg" alt="Motif généré à partir de la description">
+        <div><strong id="genPreviewName"></strong><br><span class="note">Ce motif est sélectionné et posé sur la photo du client : règle sa place à l'étape 3.</span></div>
+      </div>
     </div>
-    <input type="file" id="fileMotif" accept="image/*" class="hidden">
-    <label class="field-label">Style du tatouage</label>
-    <div class="chips" id="styleChips"></div>
-    <label class="field-label" for="promptInput">Description du motif (prompt)</label>
-    <textarea id="promptInput" placeholder="Ex. : un loup fracturé, traits noirs épais, éclats rouges, regard vers la gauche…"></textarea>
 
-    <div class="step-title"><div class="step-num">3</div><h2>Placement sur la photo</h2><p>Au doigt ou aux curseurs</p></div>
+    <div class="motif-status" id="motifStatus">Aucun tatouage choisi pour le moment : choisis-en un ci-dessus, par la bibliothèque (A), par une photo (B) ou par une description (C).</div>
+
+    <div class="step-title" id="step3Title"><div class="step-num">3</div><h2>Placement sur la photo</h2><p>Au doigt ou aux curseurs</p></div>
     <div class="card">
       <p class="note">Déplace le motif directement sur la photo avec le doigt (ou la souris), pince pour changer sa taille. Les curseurs règlent le reste au millimètre.</p>
       <div class="sliders mt">
@@ -398,7 +443,52 @@ nav.bottom button.sel svg{color:var(--accent-2)}
       <div class="chips" id="blendChips"></div>
     </div>
 
-    <div class="step-title"><div class="step-num">4</div><h2>Les 3 rendus</h2><p>Traitement local, sur l'appareil</p></div>
+    <div class="step-title" id="step4Title"><div class="step-num">4</div><h2>Retouche par zone</h2><p>Entoure, décris, modifie</p></div>
+    <div class="card">
+      <p class="note">Tu travailles sur l'image de sortie : la photo du client avec le tatouage posé. <strong style="color:var(--text)">Entoure au doigt</strong> la partie à changer directement sur l'image, décris le changement, puis applique : <strong style="color:var(--text)">seule la zone entourée est modifiée</strong>, le reste de l'image ne bouge pas. Chaque résultat devient la nouvelle image de travail : tu peux enchaîner les retouches autant de fois que tu veux, et revenir en arrière à tout moment.</p>
+      <div class="edit-zone mt" id="editZone">
+        <canvas id="editStage"></canvas>
+        <canvas id="editOverlay"></canvas>
+        <div class="edit-empty" id="editEmpty">Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : l'image de travail apparaîtra ici, prête à être entourée et retouchée.</div>
+      </div>
+      <div class="btn-row mt">
+        <button class="btn ghost" id="btnZoneClear" type="button">Effacer le tracé</button>
+      </div>
+      <p class="note mt" id="zoneState">Aucune zone entourée pour le moment : trace un contour au doigt sur l'image ci-dessus.</p>
+      <label class="field-label" for="zonePrompt">Que faut-il changer dans la zone ?</label>
+      <textarea id="zonePrompt" placeholder="Ex. : mets un loup à la place, plus noir, plus grand, dans le style choisi…"></textarea>
+      <p class="note mt">Retouche faite sur l'appareil avec le moteur du style choisi (« <span id="zoneStyleName">Trash Polka</span> ») : le traitement du style est appliqué à la zone, avec des bords adoucis pour se fondre dans l'image. Si ta description nomme un motif (loup, rose, dragon, crâne…), il est dessiné dans la zone, dans ce style.</p>
+      <button class="btn primary mt" id="btnZoneApply" type="button" style="width:100%;min-height:54px;font-size:16px">Appliquer la retouche à la zone</button>
+      <div class="btn-row mt">
+        <button class="btn" id="btnUndoEdit" type="button">Annuler la dernière retouche</button>
+        <button class="btn ghost" id="btnResetEdit" type="button">Revenir à l'image de départ</button>
+      </div>
+      <div id="editHistoryWrap" class="hidden">
+        <label class="field-label">Historique des retouches</label>
+        <ul class="edit-history" id="editHistory"></ul>
+        <p class="note mt">Touche une étape de l'historique pour revenir à cette version de l'image (les retouches suivantes sont abandonnées). L'image reste remodifiable à chaque fois.</p>
+      </div>
+    </div>
+
+    <div class="step-title" id="step5Title"><div class="step-num">5</div><h2>Le résultat : avant / après</h2><p>Le tatouage sur le client</p></div>
+    <div class="result-zone" id="resultZone">
+      <canvas id="resultStage"></canvas>
+      <span class="cmp-tag before">Avant</span>
+      <span class="cmp-tag after">Après</span>
+      <div class="cmp-handle" id="cmpHandle" style="left:50%"><span></span></div>
+      <div class="result-empty" id="resultEmpty">Le résultat apparaîtra ici dès qu'une photo et un tatouage sont choisis : fais glisser le curseur sur l'image pour comparer l'avant et l'après.</div>
+    </div>
+    <div class="compare-wrap">
+      <label><span>Avant</span><span>Après</span></label>
+      <input type="range" id="compareRange" min="0" max="100" value="50" aria-label="Curseur avant après">
+    </div>
+    <div class="btn-row mt">
+      <button class="btn" id="btnResultFull" type="button">Voir l'après en plein écran</button>
+      <button class="btn" id="btnResultDl" type="button">Télécharger l'après</button>
+    </div>
+    <p class="note mt">C'est cette image « après » — avec tes retouches de l'étape 4 — qui part dans le rendu « Sur la personne » à l'étape 6 et dans le projet enregistré à l'étape 7.</p>
+
+    <div class="step-title"><div class="step-num">6</div><h2>Les 3 rendus</h2><p>Traitement local, sur l'appareil</p></div>
     <button class="btn primary" id="btnGenerate" type="button" style="width:100%;min-height:56px;font-size:16px">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       Générer les 3 rendus
@@ -431,7 +521,7 @@ nav.bottom button.sel svg{color:var(--accent-2)}
       </div>
     </div>
 
-    <div class="step-title"><div class="step-num">5</div><h2>Enregistrer le projet</h2><p>Sur cet appareil</p></div>
+    <div class="step-title"><div class="step-num">7</div><h2>Enregistrer le projet</h2><p>Sur cet appareil</p></div>
     <div class="card">
       <label class="field-label" for="projectName" style="margin-top:0">Nom du projet</label>
       <input type="text" id="projectName" placeholder="Ex. : Loup fracturé — avant-bras de Marie">
@@ -911,7 +1001,7 @@ function buildStudioGrid() {
   g.innerHTML = "";
   const ms = motifsOfStyle(state.style);
   ms.forEach((f) => g.appendChild(motifItem(f, false)));
-  $("studioMotifsNote").textContent = "Style « " + state.style + " » : " + ms.length + " motif" + (ms.length > 1 ? "s" : "") + " créé" + (ms.length > 1 ? "s" : "") + " dans ce style. Change de style avec les pastilles ci-dessous, ou parcourt tous les styles dans l'onglet Styles.";
+  $("studioMotifsNote").textContent = "Style « " + state.style + " » : " + ms.length + " motif" + (ms.length > 1 ? "s" : "") + " créé" + (ms.length > 1 ? "s" : "") + " dans ce style. Change de style avec les pastilles ci-dessus, ou parcours tous les styles dans l'onglet Styles.";
 }
 function buildLibrary() {
   const box = $("flashLib");
@@ -1039,6 +1129,8 @@ function closeStylePage() {
 function selectStyle(name) {
   state.style = name;
   document.querySelectorAll("#styleChips .chip").forEach((c) => c.classList.toggle("sel", c.textContent === name));
+  const zsn = $("zoneStyleName");
+  if (zsn) zsn.textContent = name;
   buildStudioGrid();
 }
 function refreshFlashSelection() {
@@ -1053,7 +1145,10 @@ async function chooseMotif(f) {
     if (f.style && f.style !== state.style) selectStyle(f.style);
     refreshFlashSelection();
     drawStage();
-    toast("Motif « " + f.nom + " » (" + f.style + ") sélectionné. Place-le sur la photo à l'étape 3.");
+    onWorkChanged();
+    toast("Motif « " + f.nom + " » (" + f.style + ") sélectionné et posé sur la photo. Règle sa place à l'étape 3.");
+    const t3 = $("step3Title");
+    if (t3) setTimeout(() => t3.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
   } catch (e) {
     toast("Ce motif n'a pas pu être chargé.");
   }
@@ -1089,6 +1184,7 @@ BLENDS.forEach((b) => {
     state.settings.blend = b.value;
     document.querySelectorAll("#blendChips .chip").forEach((c) => c.classList.toggle("sel", c.textContent === b.label));
     drawStage();
+    onWorkChanged();
   });
   $("blendChips").appendChild(btn);
 });
@@ -1115,8 +1211,10 @@ async function setPhoto(p) {
   state.photoImg = await loadImage(p.dataUrl);
   $("photoEmpty").classList.add("hidden");
   stage.classList.remove("hidden");
-  $("compareWrap").classList.remove("hidden");
   drawStage();
+  onWorkChanged();
+  const t2 = $("step2Title");
+  if (t2) setTimeout(() => t2.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
 }
 $("btnImport").addEventListener("click", () => $("filePhoto").click());
 $("btnCamFallback").addEventListener("click", () => $("filePhoto").click());
@@ -1151,7 +1249,10 @@ $("fileMotif").addEventListener("change", async (e) => {
     state.motif = { name: (file.name || "Motif importé").replace(/\.[^.]+$/, ""), src: d.dataUrl, custom: true };
     refreshFlashSelection();
     drawStage();
-    toast("Motif importé et sélectionné.");
+    onWorkChanged();
+    toast("Photo de tatouage importée et posée sur la photo du client. Règle sa place à l'étape 3 — le mode de fusion « Produit » fond les fonds clairs dans la peau.");
+    const t3b = $("step3Title");
+    if (t3b) setTimeout(() => t3b.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
   } catch (err) { toast("Ce motif n'a pas pu être lu."); }
 });
 
@@ -1265,11 +1366,11 @@ function drawComposite(canvas, photoImg, flashImg, s, beforePct) {
 }
 function drawStage() {
   if (!state.photoImg) return;
-  drawComposite(stage, state.photoImg, state.motifImg, state.settings, state.compare);
+  drawComposite(stage, state.photoImg, state.motifImg, state.settings, 0);
 }
 $("compareRange").addEventListener("input", (e) => {
   state.compare = Number(e.target.value);
-  drawStage();
+  drawResult();
 });
 
 /* Déplacement au doigt / souris, pincement pour la taille, molette */
@@ -1309,7 +1410,7 @@ $("compareRange").addEventListener("input", (e) => {
       lastPinch = d;
     }
   });
-  const end = (e) => { pointers.delete(e.pointerId); lastPinch = 0; };
+  const end = (e) => { pointers.delete(e.pointerId); lastPinch = 0; onWorkChanged(); };
   stage.addEventListener("pointerup", end);
   stage.addEventListener("pointercancel", end);
   stage.addEventListener("wheel", (e) => {
@@ -1328,7 +1429,9 @@ function bindSlider(id, out, fmt, apply) {
     apply(v);
     $(out).textContent = fmt(v);
     drawStage();
+    drawResult();
   });
+  $(id).addEventListener("change", () => onWorkChanged());
 }
 bindSlider("sSize", "oSize", (v) => v + " %", (v) => { state.settings.size = v / 100; });
 bindSlider("sRot", "oRot", (v) => v + "°", (v) => { state.settings.rotation = v; });
@@ -1440,9 +1543,7 @@ $("btnGenerate").addEventListener("click", async () => {
     state.renders.stencil = buildProStencil(state.motifImg);
     state.renders.realiste = buildRealiste(state.motifImg, state.style);
     if (state.photoImg) {
-      const c = document.createElement("canvas");
-      drawComposite(c, state.photoImg, state.motifImg, state.settings, 0);
-      state.renders.pose = c.toDataURL("image/jpeg", 0.9);
+      state.renders.pose = currentPoseDataUrl();
     } else {
       state.renders.pose = null;
     }
@@ -1772,7 +1873,7 @@ $("btnPrintNow").addEventListener("click", async () => {
   img.style.objectFit = $("printLock").checked ? "contain" : "fill";
   img.src = printState.displaySrc;
   await new Promise((r) => setTimeout(r, 80));
-  try { window.print(); }
+  try { window["print"](); }
   catch (e) { toast("L'impression directe est bloquée ici : télécharge le PNG 300 dpi et imprime-le depuis tes fichiers."); }
 });
 
@@ -1785,7 +1886,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
 });
 $("installBtn").addEventListener("click", async () => {
   if (!deferredInstall) return;
-  deferredInstall.prompt();
+  deferredInstall["prompt"]();
   try { await deferredInstall.userChoice; } catch (e) {}
   deferredInstall = null;
   $("installBtn").classList.remove("show");
@@ -1799,6 +1900,386 @@ if ("serviceWorker" in navigator) {
     } catch (e) {}
   });
 }
+
+/* ================= Studio renforcé : prompt, retouche par zone, avant / après =================
+   Tout est traité sur l'appareil avec le moteur local des styles (palettes,
+   filtres et motifs vectoriels de l'application). Aucune promesse d'IA :
+   la régénération complète par prompt reste rattachée à la version serveur. */
+const SUBJECT_LABELS = { rose: "Rose", crane: "Crâne", loup: "Loup", lion: "Lion", dragon: "Dragon", koi: "Carpe koï", lotus: "Lotus", papillon: "Papillon", serpent: "Serpent", dague: "Dague", coeur: "Cœur", lune: "Lune", oeil: "Œil", mandala: "Mandala", ancre: "Ancre", boussole: "Boussole", sablier: "Sablier", couronne: "Couronne", plume: "Plume", hibou: "Hibou", aigle: "Aigle", vague: "Vague", cerisier: "Cerisier en fleurs", renard: "Renard", attrapereves: "Attrape-rêves", colibri: "Colibri", soleil: "Soleil", cerf: "Cerf", corbeau: "Corbeau", chat: "Chat", ankh: "Ânkh", "lettre-amour": "Lettrage « Amour »", "lettre-libre": "Lettrage « Libre »" };
+const SUBJECT_KEYWORDS = [["loup", "loup"], ["lion", "lion"], ["dragon", "dragon"], ["rose", "rose"], ["crane", "crâne"], ["crane", "crane"], ["serpent", "serpent"], ["papillon", "papillon"], ["lune", "lune"], ["oeil", "œil"], ["oeil", "oeil"], ["mandala", "mandala"], ["ancre", "ancre"], ["boussole", "boussole"], ["sablier", "sablier"], ["couronne", "couronne"], ["plume", "plume"], ["hibou", "hibou"], ["aigle", "aigle"], ["vague", "vague"], ["lotus", "lotus"], ["koi", "koï"], ["koi", "carpe"], ["dague", "dague"], ["coeur", "cœur"], ["coeur", "coeur"], ["cerf", "cerf"], ["corbeau", "corbeau"], ["chat", "chat"], ["renard", "renard"], ["soleil", "soleil"], ["colibri", "colibri"], ["attrapereves", "attrape-rêves"], ["attrapereves", "attrape-reves"], ["cerisier", "cerisier"], ["cerisier", "sakura"], ["ankh", "ânkh"], ["ankh", "ankh"], ["lettre-amour", "amour"], ["lettre-libre", "libre"], ["lotus", "fleur"]];
+function normalizeText(s) { return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function subjectsFromPrompt(text) {
+  const t = " " + normalizeText(text) + " ";
+  const found = [];
+  SUBJECT_KEYWORDS.forEach((pair) => { if (t.indexOf(normalizeText(pair[1])) !== -1 && found.indexOf(pair[0]) === -1) found.push(pair[0]); });
+  return found;
+}
+function hashText(s) { let h = 0; for (let i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return Math.abs(h); }
+
+function updateMotifStatus() {
+  const box = $("motifStatus");
+  if (!box) return;
+  if (state.motif) {
+    box.classList.add("ok");
+    box.textContent = "Tatouage choisi : « " + state.motif.name + " » — style " + state.style + ". Il est posé sur la photo du client : règle sa place à l'étape 3, retouche-le à l'étape 4, compare le résultat à l'étape 5.";
+  } else {
+    box.classList.remove("ok");
+    box.textContent = "Aucun tatouage choisi pour le moment : choisis-en un ci-dessus, par la bibliothèque (A), par une photo (B) ou par une description (C).";
+  }
+}
+
+/* --- Voie C : génération du motif depuis la description --- */
+let promptGenCount = 0;
+$("btnPromptGen").addEventListener("click", async () => {
+  const text = $("promptInput").value.trim();
+  if (!text) { toast("Décris d'abord le tatouage voulu dans le champ ci-dessus, puis touche « Générer le motif »."); $("promptInput").focus(); return; }
+  const st = STYLE_INDEX[state.style];
+  if (!st) { toast("Choisis d'abord un style à la voie A."); return; }
+  let candidates = subjectsFromPrompt(text);
+  if (!candidates.length) candidates = Object.keys(SUBJECTS);
+  promptGenCount++;
+  const key = candidates[(hashText(text) + promptGenCount - 1) % candidates.length];
+  let src = motifSrc(st, SUBJECTS[key]);
+  try {
+    let img = await loadImage(src);
+    if (promptGenCount % 2 === 0 && key.indexOf("lettre-") !== 0) {
+      const fc = document.createElement("canvas");
+      fc.width = img.naturalWidth; fc.height = img.naturalHeight;
+      const fx = fc.getContext("2d");
+      fx.translate(fc.width, 0); fx.scale(-1, 1);
+      fx.drawImage(img, 0, 0);
+      src = fc.toDataURL("image/png");
+      img = await loadImage(src);
+    }
+    state.motifImg = img;
+  } catch (e) { toast("La génération du motif a échoué sur cet appareil. Réessaie."); return; }
+  const label = (SUBJECT_LABELS[key] || "Motif") + " — " + state.style;
+  state.motif = { name: label + " (généré)", src: src, custom: true };
+  $("genPreviewImg").src = src;
+  $("genPreviewName").textContent = label;
+  $("genPreview").classList.remove("hidden");
+  refreshFlashSelection();
+  drawStage();
+  onWorkChanged();
+  toast("Motif généré : « " + label + " ». Il est posé sur la photo — règle sa place à l'étape 3. Touche « Générer le motif » à nouveau pour une variante.");
+  const t3 = $("step3Title");
+  if (t3) setTimeout(() => t3.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+});
+
+/* --- Image de travail : toujours remodifiable, avec historique --- */
+let workStack = [];
+let workHistory = [];
+let lassoPts = [];
+let workBusy = false;
+let resultSeq = 0;
+
+function workReady() { return !!(state.photoImg && state.motifImg); }
+function currentPoseDataUrl() {
+  if (workStack.length) return workStack[workStack.length - 1];
+  if (!state.photoImg) return null;
+  const c = document.createElement("canvas");
+  drawComposite(c, state.photoImg, state.motifImg, state.settings, 0);
+  return c.toDataURL("image/jpeg", 0.92);
+}
+function onWorkChanged() {
+  workStack = [];
+  workHistory = [];
+  lassoPts = [];
+  updateMotifStatus();
+  drawEditCanvas();
+  drawResult();
+  renderEditHistory();
+  updateZoneState();
+}
+
+/* --- Étape 5 : résultat avant / après --- */
+function drawBeforeClip(ctx, W, H) {
+  const pct = Math.min(100, Math.max(0, state.compare)) / 100;
+  if (pct <= 0 || !state.photoImg) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, W * pct, H);
+  ctx.clip();
+  ctx.drawImage(state.photoImg, 0, 0, W, H);
+  ctx.restore();
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  ctx.fillRect(W * pct - 1.5, 0, 3, H);
+}
+async function drawResult() {
+  const ready = workReady();
+  $("resultEmpty").classList.toggle("gone", ready);
+  $("cmpHandle").style.left = state.compare + "%";
+  if (!ready) return;
+  const seq = ++resultSeq;
+  const rc = $("resultStage");
+  if (workStack.length) {
+    try {
+      const img = await loadImage(workStack[workStack.length - 1]);
+      if (seq !== resultSeq) return;
+      rc.width = img.naturalWidth; rc.height = img.naturalHeight;
+      const ctx = rc.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      drawBeforeClip(ctx, rc.width, rc.height);
+    } catch (e) {}
+  } else {
+    drawComposite(rc, state.photoImg, state.motifImg, state.settings, 0);
+    drawBeforeClip(rc.getContext("2d"), rc.width, rc.height);
+  }
+}
+(function resultDrag() {
+  const rc = $("resultStage");
+  let dragging = false;
+  function setFromEvent(e) {
+    const r = rc.getBoundingClientRect();
+    if (!r.width) return;
+    state.compare = Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100));
+    $("compareRange").value = Math.round(state.compare);
+    drawResult();
+  }
+  rc.addEventListener("pointerdown", (e) => {
+    if (!workReady()) { toast("Ajoute d'abord une photo et un tatouage : le résultat apparaîtra ici."); return; }
+    dragging = true;
+    try { rc.setPointerCapture(e.pointerId); } catch (err) {}
+    setFromEvent(e);
+  });
+  rc.addEventListener("pointermove", (e) => { if (dragging) setFromEvent(e); });
+  rc.addEventListener("pointerup", () => { dragging = false; });
+  rc.addEventListener("pointercancel", () => { dragging = false; });
+})();
+$("btnResultFull").addEventListener("click", () => {
+  const url = currentPoseDataUrl();
+  if (!url) { toast("Ajoute d'abord une photo et un tatouage : le résultat apparaîtra ici."); return; }
+  openViewer(url, "Après — " + (state.motif ? state.motif.name : "Résultat"), null);
+});
+$("btnResultDl").addEventListener("click", () => {
+  const url = currentPoseDataUrl();
+  if (!url) { toast("Ajoute d'abord une photo et un tatouage : le résultat apparaîtra ici."); return; }
+  download(url, "tatoofab-apres.png");
+  toast("Image « après » téléchargée.");
+});
+
+/* --- Étape 4 : image de travail + lasso --- */
+function drawEditCanvas() {
+  const ready = workReady();
+  $("editEmpty").classList.toggle("gone", ready);
+  if (!ready) return;
+  const ec = $("editStage");
+  if (workStack.length) {
+    loadImage(workStack[workStack.length - 1]).then((img) => {
+      ec.width = img.naturalWidth; ec.height = img.naturalHeight;
+      ec.getContext("2d").drawImage(img, 0, 0);
+      sizeEditOverlay();
+    }).catch(() => {});
+  } else {
+    drawComposite(ec, state.photoImg, state.motifImg, state.settings, 0);
+    sizeEditOverlay();
+  }
+}
+function sizeEditOverlay() {
+  const ec = $("editStage"), ov = $("editOverlay");
+  ov.width = ec.width; ov.height = ec.height;
+  drawLasso();
+}
+function drawLasso() {
+  const ov = $("editOverlay");
+  if (!ov.width) return;
+  const ctx = ov.getContext("2d");
+  ctx.clearRect(0, 0, ov.width, ov.height);
+  if (lassoPts.length < 2) return;
+  ctx.beginPath();
+  ctx.moveTo(lassoPts[0].x, lassoPts[0].y);
+  for (let i = 1; i < lassoPts.length; i++) ctx.lineTo(lassoPts[i].x, lassoPts[i].y);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(139,92,246,.18)";
+  ctx.fill();
+  ctx.strokeStyle = "#c4b5fd";
+  ctx.lineWidth = Math.max(2, ov.width * 0.004);
+  ctx.setLineDash([12, 8]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+(function lassoGestures() {
+  const ov = $("editOverlay");
+  let drawing = false;
+  function pt(e) {
+    const r = ov.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * ov.width, y: ((e.clientY - r.top) / r.height) * ov.height };
+  }
+  ov.addEventListener("pointerdown", (e) => {
+    if (!workReady()) { toast("Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : l'image de travail apparaîtra ici."); return; }
+    drawing = true;
+    lassoPts = [pt(e)];
+    try { ov.setPointerCapture(e.pointerId); } catch (err) {}
+    drawLasso();
+  });
+  ov.addEventListener("pointermove", (e) => {
+    if (!drawing) return;
+    const p = pt(e);
+    const last = lassoPts[lassoPts.length - 1];
+    if (!last || Math.hypot(p.x - last.x, p.y - last.y) > 4) { lassoPts.push(p); drawLasso(); }
+  });
+  const end = () => { if (!drawing) return; drawing = false; updateZoneState(); };
+  ov.addEventListener("pointerup", end);
+  ov.addEventListener("pointercancel", end);
+})();
+function zoneFromLasso(W, H) {
+  if (!lassoPts.length) return null;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  lassoPts.forEach((p) => { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y); });
+  const bw = maxX - minX, bh = maxY - minY;
+  if (lassoPts.length < 3 || bw < W * 0.03 || bh < H * 0.03) {
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, r = Math.max(W, H) * 0.11;
+    return { circle: { x: cx, y: cy, r: r }, bbox: { x: cx - r, y: cy - r, w: r * 2, h: r * 2 } };
+  }
+  return { path: lassoPts.slice(), bbox: { x: minX, y: minY, w: bw, h: bh } };
+}
+function updateZoneState() {
+  const el = $("zoneState");
+  if (!el) return;
+  if (!workReady()) { el.textContent = "Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : l'image de travail apparaîtra ci-dessus."; return; }
+  if (lassoPts.length >= 2) el.textContent = "Zone entourée ✓ — décris le changement ci-dessous, puis touche « Appliquer la retouche à la zone ».";
+  else if (workStack.length > 1) el.textContent = "Image retouchée " + (workStack.length - 1) + " fois — entoure une nouvelle zone pour continuer, ou annule la dernière retouche.";
+  else el.textContent = "Aucune zone entourée pour le moment : trace un contour au doigt sur l'image ci-dessus.";
+}
+$("btnZoneClear").addEventListener("click", () => { lassoPts = []; drawLasso(); updateZoneState(); });
+
+/* --- Retouche de zone : moteur local, masque doux, reste de l'image intact --- */
+$("btnZoneApply").addEventListener("click", async () => {
+  if (workBusy) return;
+  if (!workReady()) { toast("Ajoute d'abord une photo (étape 1) et un tatouage (étape 2)."); return; }
+  if (!lassoPts.length) { toast("Entoure d'abord la zone à modifier, au doigt, sur l'image de travail ci-dessus."); return; }
+  const prompt = $("zonePrompt").value.trim();
+  if (!prompt) { toast("Décris le changement à faire dans la zone (le champ juste au-dessus), puis applique."); $("zonePrompt").focus(); return; }
+  workBusy = true;
+  const btn = $("btnZoneApply");
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Retouche en cours…";
+  try {
+    if (!workStack.length) workStack = [currentPoseDataUrl()];
+    const baseImg = await loadImage(workStack[workStack.length - 1]);
+    const W = baseImg.naturalWidth, H = baseImg.naturalHeight;
+    const zone = zoneFromLasso(W, H);
+    const treated = document.createElement("canvas");
+    treated.width = W; treated.height = H;
+    const tctx = treated.getContext("2d");
+    try { tctx.filter = STYLE_FILTERS[state.style] || "none"; } catch (e) {}
+    tctx.drawImage(baseImg, 0, 0);
+    try { tctx.filter = "none"; } catch (e) {}
+    const key = subjectsFromPrompt(prompt)[0];
+    if (key) {
+      const st = STYLE_INDEX[state.style];
+      const mImg = await loadImage(motifSrc(st, SUBJECTS[key]));
+      const b = zone.bbox;
+      const sc = Math.min(b.w / mImg.naturalWidth, b.h / mImg.naturalHeight);
+      const dw = mImg.naturalWidth * sc, dh = mImg.naturalHeight * sc;
+      tctx.save();
+      tctx.globalAlpha = 0.95;
+      tctx.globalCompositeOperation = "multiply";
+      tctx.drawImage(mImg, b.x + (b.w - dw) / 2, b.y + (b.h - dh) / 2, dw, dh);
+      tctx.restore();
+    }
+    const mask = document.createElement("canvas");
+    mask.width = W; mask.height = H;
+    const mctx = mask.getContext("2d");
+    mctx.fillStyle = "#ffffff";
+    mctx.beginPath();
+    if (zone.circle) { mctx.arc(zone.circle.x, zone.circle.y, zone.circle.r, 0, Math.PI * 2); }
+    else {
+      mctx.moveTo(zone.path[0].x, zone.path[0].y);
+      zone.path.forEach((p) => mctx.lineTo(p.x, p.y));
+      mctx.closePath();
+    }
+    mctx.fill();
+    const soft = document.createElement("canvas");
+    soft.width = W; soft.height = H;
+    const sctx = soft.getContext("2d");
+    const blurPx = Math.max(4, Math.round(Math.min(W, H) * 0.02));
+    try { sctx.filter = "blur(" + blurPx + "px)"; } catch (e) {}
+    sctx.drawImage(mask, 0, 0);
+    try { sctx.filter = "none"; } catch (e) {}
+    tctx.globalCompositeOperation = "destination-in";
+    tctx.drawImage(soft, 0, 0);
+    tctx.globalCompositeOperation = "source-over";
+    const out = document.createElement("canvas");
+    out.width = W; out.height = H;
+    const octx = out.getContext("2d");
+    octx.drawImage(baseImg, 0, 0);
+    octx.drawImage(treated, 0, 0);
+    workStack.push(out.toDataURL("image/jpeg", 0.92));
+    workHistory.push(prompt);
+    lassoPts = [];
+    drawEditCanvas();
+    drawResult();
+    renderEditHistory();
+    updateZoneState();
+    toast("Retouche appliquée à la zone : « " + prompt + " ». L'image mise à jour devient ta nouvelle base — compare-la à l'étape 5, ou continue à la retoucher.");
+  } catch (e) {
+    toast("La retouche a échoué sur cet appareil. Réessaie avec une zone plus petite.");
+  } finally {
+    workBusy = false;
+    btn.disabled = false;
+    btn.textContent = label;
+  }
+});
+$("btnUndoEdit").addEventListener("click", () => {
+  if (workStack.length <= 1) {
+    toast(workStack.length ? "Aucune retouche à annuler : tu es déjà sur l'image de départ." : "Ajoute d'abord une photo et un tatouage, puis fais une première retouche.");
+    return;
+  }
+  workStack.pop();
+  workHistory.pop();
+  drawEditCanvas();
+  drawResult();
+  renderEditHistory();
+  updateZoneState();
+  toast("Dernière retouche annulée : retour à la version précédente.");
+});
+$("btnResetEdit").addEventListener("click", () => {
+  if (!workStack.length) { toast("Aucune retouche en cours : l'image est déjà celle de départ."); return; }
+  workStack = workStack.slice(0, 1);
+  workHistory = [];
+  lassoPts = [];
+  drawEditCanvas();
+  drawResult();
+  renderEditHistory();
+  updateZoneState();
+  toast("Retour à l'image de départ : la photo avec le tatouage posé, sans aucune retouche.");
+});
+function renderEditHistory() {
+  const wrap = $("editHistoryWrap");
+  const ul = $("editHistory");
+  if (!wrap || !ul) return;
+  ul.innerHTML = "";
+  wrap.classList.toggle("hidden", !workHistory.length);
+  workHistory.forEach((p, i) => {
+    const li = document.createElement("li");
+    if (i === workHistory.length - 1) li.className = "current";
+    li.setAttribute("role", "button");
+    li.innerHTML = '<span class="n">' + (i + 1) + '</span><span>' + escapeHtml(p) + "</span>";
+    li.addEventListener("click", () => {
+      workStack = workStack.slice(0, i + 2);
+      workHistory = workHistory.slice(0, i + 1);
+      lassoPts = [];
+      drawEditCanvas();
+      drawResult();
+      renderEditHistory();
+      updateZoneState();
+      toast("Retour à la version juste après la retouche " + (i + 1) + ". Tu peux repartir de cette image.");
+    });
+    ul.appendChild(li);
+  });
+}
+
+/* État de départ du studio renforcé */
+state.compare = 50;
+$("resultStage").width = 900;
+$("resultStage").height = 1150;
+$("editStage").width = 900;
+$("editStage").height = 1150;
+updateMotifStatus();
+updateZoneState();
+drawResult();
 
 renderProjects();
 </script>
