@@ -91,6 +91,23 @@ section.tab.active{display:block;animation:fadeIn .25s ease}
 .step-title h2{font-size:24px}
 .step-title p{color:var(--dim);font-size:13px;margin-left:auto;text-align:right}
 
+/* ---------- Parcours Studio : les 3 étapes, toujours visibles ---------- */
+.flow-steps{position:sticky;top:calc(63px + env(safe-area-inset-top,0px));z-index:30;display:flex;gap:8px;margin:0 0 4px;padding:10px;border-radius:14px;background:rgba(10,10,14,.9);backdrop-filter:blur(10px);border:1px solid var(--border)}
+.flow-step{flex:1;display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--dim);font-size:13px;font-weight:600;line-height:1.25}
+.flow-step .n{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--dim);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.flow-step.current{color:var(--text);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.flow-step.current .n{border-color:transparent;background:var(--grad);color:#fff}
+.flow-step.done{color:var(--text);border-color:rgba(52,211,153,.55)}
+.flow-step.done .n{border-color:transparent;background:var(--good);color:#06281c}
+@media (max-width:560px){.flow-step{font-size:11.5px;padding:7px 8px;gap:6px}.flow-step .n{width:21px;height:21px;font-size:12px}}
+.prompt-card{border:1px solid rgba(139,92,246,.6);background:linear-gradient(180deg,rgba(139,92,246,.10),var(--surface) 55%)}
+textarea.prompt-big{min-height:150px;font-size:17px;line-height:1.55;padding:14px}
+.alt-head{display:flex;align-items:center;gap:12px;margin:24px 0 12px;color:var(--dim);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.alt-head::before,.alt-head::after{content:"";flex:1;height:1px;background:var(--border)}
+.gen-photo img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--border)}
+.gen-status{margin-top:12px;font-size:14px;line-height:1.5;color:var(--dim)}
+.gen-status:empty{display:none}
+
 .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -461,7 +478,12 @@ select.engine-select{width:100%;background:var(--surface-2);border:1px solid var
 
   <!-- ============ STUDIO ============ -->
   <section class="tab" id="tab-studio">
-    <div class="step-title"><div class="step-num">1</div><h2>Photo du client</h2><p>Caméra ou import</p></div>
+    <div class="flow-steps" id="flowSteps" aria-label="Les 3 étapes du studio">
+      <div class="flow-step" id="fs1"><span class="n">1</span><span>Prendre la photo</span></div>
+      <div class="flow-step" id="fs2"><span class="n">2</span><span>Décris ton tatouage</span></div>
+      <div class="flow-step" id="fs3"><span class="n">3</span><span>Générer</span></div>
+    </div>
+    <div class="step-title" id="step1Title"><div class="step-num">1</div><h2>Prendre la photo</h2><p>Caméra ou import</p></div>
     <div class="photo-zone" id="photoZone">
       <div class="photo-empty" id="photoEmpty">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -485,18 +507,28 @@ select.engine-select{width:100%;background:var(--surface-2);border:1px solid var
       <strong>Caméra indisponible.</strong> <span id="camErrorText">L'accès à la caméra a été refusé ou aucune caméra n'a été détectée sur cet appareil.</span>
       <br><button class="btn" id="btnCamFallback" type="button">Choisir un fichier</button>
     </div>
-    <div class="step-title" id="step2Title"><div class="step-num">2</div><h2>Choisir le tatouage</h2><p>3 façons au choix</p></div>
+    <div class="step-title" id="step2Title"><div class="step-num">2</div><h2>Décris ton tatouage</h2><p>Le prompt, juste après la photo</p></div>
+
+    <div class="card prompt-card">
+      <label class="field-label" for="promptInput" style="margin-top:2px;font-size:14px;color:var(--text)">Décris le tatouage que tu veux, avec tes mots</label>
+      <textarea class="prompt-big" id="promptInput" placeholder="Ex. : un loup fracturé sur l'avant-bras, traits noirs épais, éclats rouges, regard vers la gauche, assez grand pour couvrir l'intérieur du bras…"></textarea>
+      <p class="note mt">Dis <strong style="color:var(--text)">le sujet</strong> (loup, rose, dragon, crâne, mandala…), <strong style="color:var(--text)">le style</strong>, <strong style="color:var(--text)">l'emplacement sur le corps</strong> et la taille voulue : c'est cette description qui commande la génération, à l'étape 3. Avec le moteur « Ma clé API », le tatouage est dessiné directement dans la photo du client, comme dans ChatGPT, sans sortir de l'application. Avec le moteur local, un motif est dessiné sur l'appareil dans le style ci-dessous, puis posé sur la photo.</p>
+      <label class="field-label">Style du tatouage</label>
+      <div class="chips" id="styleChips"></div>
+      <p class="engine-line" id="engineLineC"></p>
+    </div>
+
+    <div class="alt-head">Ou choisis un motif existant</div>
 
     <div class="card">
-      <h3 class="way-title">A · Dans la bibliothèque</h3>
-      <label class="field-label" style="margin-top:2px">Style du tatouage</label>
-      <div class="chips" id="styleChips"></div>
+      <h3 class="way-title">Dans la bibliothèque</h3>
+      <p class="note">De vrais motifs photo, classés par style : touche un motif pour le sélectionner — il sera posé sur la photo du client et tu le placeras au doigt à l'étape 4.</p>
       <p class="note mt" id="studioMotifsNote"></p>
       <div class="flash-grid mt" id="flashGrid"></div>
     </div>
 
     <div class="card mt">
-      <h3 class="way-title">B · Une photo de tatouage</h3>
+      <h3 class="way-title">Une photo de tatouage</h3>
       <p class="note">Tu as déjà une photo du tatouage voulu (une capture, un modèle vu chez quelqu'un, une photo sur la main…) ? Importe-la : elle devient le motif à poser sur la photo du client.</p>
       <div class="btn-row mt">
         <button class="btn" id="btnMotifFile" type="button">
@@ -507,27 +539,31 @@ select.engine-select{width:100%;background:var(--surface-2);border:1px solid var
       <input type="file" id="fileMotif" accept="image/*" class="hidden">
     </div>
 
-    <div class="card mt">
-      <h3 class="way-title">C · Décrire le tatouage</h3>
-      <label class="field-label" for="promptInput" style="margin-top:2px">Décris le tatouage voulu</label>
-      <textarea id="promptInput" placeholder="Ex. : un loup fracturé, traits noirs épais, éclats rouges, regard vers la gauche…"></textarea>
-      <p class="note mt">Nomme le sujet dans ta description (loup, rose, dragon, crâne, mandala…). Avec le moteur local, le motif est dessiné sur l'appareil dans le style choisi à la voie A ; avec le moteur « Ma clé API », il est généré par l'IA de ton fournisseur, dans ce style. Touche « Générer le motif » plusieurs fois pour obtenir des variantes.</p>
-      <button class="btn primary mt" id="btnPromptGen" type="button" style="width:100%;min-height:54px;font-size:16px">
+    <div class="motif-status" id="motifStatus">Aucun tatouage pour le moment : décris-le ci-dessus, ou choisis un motif existant, puis génère à l'étape 3.</div>
+
+    <div class="step-title" id="step3Title"><div class="step-num">3</div><h2>Générer</h2><p>Le tatouage, directement dans la photo</p></div>
+    <div class="card">
+      <p class="note" id="genExplain"></p>
+      <p class="engine-line" id="engineLineGen"></p>
+      <button class="btn primary mt" id="btnStudioGen" type="button" style="width:100%;min-height:56px;font-size:16px">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        Générer le motif
+        <span id="btnStudioGenLabel">Générer</span>
       </button>
-      <p class="engine-line" id="engineLineC"></p>
+      <p class="gen-status" id="genStatus"></p>
       <div class="gen-preview hidden" id="genPreview">
         <img id="genPreviewImg" alt="Motif généré à partir de la description">
-        <div><strong id="genPreviewName"></strong><br><span class="note">Ce motif est sélectionné et posé sur la photo du client : règle sa place à l'étape 3.</span></div>
+        <div><strong id="genPreviewName"></strong><br><span class="note">Ce motif est sélectionné et posé sur la photo du client : règle sa place à l'étape 4.</span></div>
+      </div>
+      <div class="gen-photo hidden mt" id="genPhotoWrap">
+        <img id="genPhotoImg" alt="Photo du client avec le tatouage généré dedans">
+        <p class="note mt"><strong style="color:var(--text)">Le tatouage est dans la photo.</strong> Cette photo générée devient ton image de travail : compare-la avec l'original à l'étape 6 (avant / après), retouche-la par zone à l'étape 5 ou par prompt sur le résultat à l'étape 6. Pour refaire la génération, modifie la description à l'étape 2 et touche « Générer » à nouveau.</p>
       </div>
     </div>
 
-    <div class="motif-status" id="motifStatus">Aucun tatouage choisi pour le moment : choisis-en un ci-dessus, par la bibliothèque (A), par une photo (B) ou par une description (C).</div>
-
-    <div class="step-title" id="step3Title"><div class="step-num">3</div><h2>Placement sur la photo</h2><p>Directement au doigt</p></div>
+    <div class="step-title" id="step4Title"><div class="step-num">4</div><h2>Placement sur la photo</h2><p>Directement au doigt</p></div>
     <div class="card">
       <p class="note"><strong style="color:var(--text)">Tout se règle au doigt, directement sur l'image ci-dessous.</strong> Glisse le tatouage pour le déplacer. Pince à deux doigts sur le tatouage pour zoomer et tourner. Ou tire la poignée violette en bas à droite du cadre pour l'agrandir, et la poignée ronde du haut pour le faire pivoter. <strong style="color:var(--text)">Les quatre poignées orange au milieu des côtés étirent le tatouage dans un seul sens</strong> : celles de droite et de gauche pour la largeur, celles du haut et du bas pour la hauteur — la déformation est libre, indépendante du zoom, pour suivre la forme du corps. Dès qu'un tatouage est posé, son cadre et ses poignées sont visibles : il est toujours modifiable. Les curseurs plus bas suivent tes gestes en direct — et les gestes suivent les curseurs.</p>
+      <p class="note hidden" id="placeAiNote" style="margin-bottom:12px"><strong style="color:var(--text)">Tatouage généré directement dans la photo (étape 3) :</strong> il fait partie de l'image, il n'y a donc pas de calque séparé à déplacer ici — la photo ci-dessous est le résultat généré. Pour l'ajuster : retouche par zone à l'étape 5, ou prompt sur le résultat à l'étape 6. Si tu choisis un motif existant à l'étape 2, c'est ici qu'il se placera au doigt.</p>
       <div class="place-zone mt no-photo" id="placeZone">
         <img id="placePhoto" alt="Photo du client, avec le tatouage posé dessus">
         <div id="tatBox" class="hidden">
@@ -541,7 +577,7 @@ select.engine-select{width:100%;background:var(--surface-2);border:1px solid var
           <div class="tat-handle side handle-sy-b" id="handleStretchB" role="button" aria-label="Étirer en hauteur : tire cette poignée vers le bas ou le haut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 18 12 22 16 18"/><polyline points="8 6 12 2 16 6"/><line x1="12" y1="2" x2="12" y2="22"/></svg></div>
           <div class="tat-handle side handle-sy-t" id="handleStretchT" role="button" aria-label="Étirer en hauteur : tire cette poignée vers le haut ou le bas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 18 12 22 16 18"/><polyline points="8 6 12 2 16 6"/><line x1="12" y1="2" x2="12" y2="22"/></svg></div>
         </div>
-        <div class="place-empty" id="placeEmpty">Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : le tatouage apparaîtra ici, entouré de ses poignées, prêt à être déplacé, zoomé, étiré et tourné au doigt.</div>
+        <div class="place-empty" id="placeEmpty">Prends d'abord la photo (étape 1), puis décris ou choisis un tatouage (étape 2) et génère (étape 3) : le tatouage apparaîtra ici, entouré de ses poignées, prêt à être déplacé, zoomé, étiré et tourné au doigt.</div>
       </div>
       <div class="place-bar">
         <button class="btn" id="btnSizeMinus" type="button">− Plus petit</button>
@@ -564,13 +600,13 @@ select.engine-select{width:100%;background:var(--surface-2);border:1px solid var
       <div class="chips" id="blendChips"></div>
     </div>
 
-    <div class="step-title" id="step4Title"><div class="step-num">4</div><h2>Retouche par zone</h2><p>Entoure, décris, modifie</p></div>
+    <div class="step-title" id="step5Title"><div class="step-num">5</div><h2>Retouche par zone</h2><p>Entoure, décris, modifie</p></div>
     <div class="card">
       <p class="note">Tu travailles sur l'image de sortie : la photo du client avec le tatouage posé. <strong style="color:var(--text)">Entoure au doigt</strong> la partie à changer directement sur l'image, décris le changement, puis applique : <strong style="color:var(--text)">seule la zone entourée est modifiée</strong>, le reste de l'image ne bouge pas. Chaque résultat devient la nouvelle image de travail : tu peux enchaîner les retouches autant de fois que tu veux, et revenir en arrière à tout moment.</p>
       <div class="edit-zone mt" id="editZone">
         <canvas id="editStage"></canvas>
         <canvas id="editOverlay"></canvas>
-        <div class="edit-empty" id="editEmpty">Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : l'image de travail apparaîtra ici, prête à être entourée et retouchée.</div>
+        <div class="edit-empty" id="editEmpty">Prends d'abord la photo (étape 1), décris ou choisis un tatouage (étape 2) et génère (étape 3) : l'image de travail apparaîtra ici, prête à être entourée et retouchée.</div>
       </div>
       <div class="btn-row mt">
         <button class="btn ghost" id="btnZoneClear" type="button">Effacer le tracé</button>
@@ -592,7 +628,7 @@ select.engine-select{width:100%;background:var(--surface-2);border:1px solid var
       </div>
     </div>
 
-    <div class="step-title" id="step5Title"><div class="step-num">5</div><h2>Le résultat : avant / après</h2><p>Le tatouage sur le client</p></div>
+    <div class="step-title" id="step6Title"><div class="step-num">6</div><h2>Le résultat : avant / après</h2><p>Le tatouage sur le client</p></div>
     <div class="result-zone" id="resultZone">
       <canvas id="resultStage"></canvas>
       <span class="cmp-tag before">Avant</span>
@@ -608,10 +644,10 @@ select.engine-select{width:100%;background:var(--surface-2);border:1px solid var
       <button class="btn" id="btnResultFull" type="button">Voir l'après en plein écran</button>
       <button class="btn" id="btnResultDl" type="button">Télécharger l'après</button>
     </div>
-    <p class="note mt">C'est cette image « après » — avec tes retouches de l'étape 4 — qui part dans le rendu « Sur la personne » à l'étape 6 et dans le projet enregistré à l'étape 7.</p>
+    <p class="note mt">C'est cette image « après » — avec tes retouches de l'étape 5 — qui part dans le rendu « Sur la personne » à l'étape 7 et dans le projet enregistré à l'étape 8.</p>
     <div class="card mt">
       <h3 class="way-title">Continuer sur le résultat</h3>
-      <p class="note"><strong style="color:var(--text)">Le résultat n'est pas une image figée.</strong> « Ajuster le tatouage » rouvre l'éditeur de l'étape 3 — positionner, déplacer, agrandir, étirer, tourner — et le résultat ci-dessus se met à jour en direct. Et avec un prompt, tu modifies le résultat lui-même : si une zone est entourée à l'étape 4, la modification s'applique à cette zone ; sinon, elle s'applique à toute l'image. Chaque modification devient la nouvelle base : enchaîne autant de fois que tu veux — l'historique et l'annulation de l'étape 4 s'appliquent aussi aux modifications faites ici.</p>
+      <p class="note"><strong style="color:var(--text)">Le résultat n'est pas une image figée.</strong> « Ajuster le tatouage » rouvre l'éditeur de l'étape 4 — positionner, déplacer, agrandir, étirer, tourner — et le résultat ci-dessus se met à jour en direct. Et avec un prompt, tu modifies le résultat lui-même : si une zone est entourée à l'étape 5, la modification s'applique à cette zone ; sinon, elle s'applique à toute l'image. Chaque modification devient la nouvelle base : enchaîne autant de fois que tu veux — l'historique et l'annulation de l'étape 5 s'appliquent aussi aux modifications faites ici.</p>
       <button class="btn mt" id="btnResultEdit" type="button" style="width:100%;min-height:52px">Ajuster le tatouage (position, taille, étirement, rotation)</button>
       <label class="field-label" for="resultPrompt">Modifier le résultat par prompt</label>
       <textarea id="resultPrompt" placeholder="Ex. : ajoute des éclats rouges autour du motif, rends l'encre plus noire, mets un loup à la place…"></textarea>
@@ -619,7 +655,7 @@ select.engine-select{width:100%;background:var(--surface-2);border:1px solid var
       <button class="btn primary mt" id="btnResultPrompt" type="button" style="width:100%;min-height:54px;font-size:16px">Modifier par prompt</button>
     </div>
 
-    <div class="step-title"><div class="step-num">6</div><h2>Les 3 rendus</h2><p>Traitement local, sur l'appareil</p></div>
+    <div class="step-title"><div class="step-num">7</div><h2>Les 3 rendus</h2><p>Traitement local, sur l'appareil</p></div>
     <button class="btn primary" id="btnGenerate" type="button" style="width:100%;min-height:56px;font-size:16px">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       Générer les 3 rendus
@@ -652,7 +688,7 @@ select.engine-select{width:100%;background:var(--surface-2);border:1px solid var
       </div>
     </div>
 
-    <div class="step-title"><div class="step-num">7</div><h2>Enregistrer le projet</h2><p>Sur cet appareil</p></div>
+    <div class="step-title"><div class="step-num">8</div><h2>Enregistrer le projet</h2><p>Sur cet appareil</p></div>
     <div class="card">
       <label class="field-label" for="projectName" style="margin-top:0">Nom du projet</label>
       <input type="text" id="projectName" placeholder="Ex. : Loup fracturé — avant-bras de Marie">
@@ -1144,10 +1180,11 @@ function engineLabel() {
 function refreshEngineUI() {
   const txt = engineCfg.engine === "api"
     ? (engineCfg.apiKey
-      ? "Moteur actif : Ma clé API — OpenAI (qualité IA). « Générer le motif » et la retouche par zone passent par ta clé ; en cas d'échec, repli automatique sur le moteur local."
+      ? "Moteur actif : Ma clé API — OpenAI (qualité IA). L'étape 3 « Générer » (le tatouage dessiné directement dans ta photo) et la retouche par zone passent par ta clé ; en cas d'échec, repli automatique sur le moteur local."
       : "Moteur actif : Ma clé API — OpenAI, mais aucune clé n'est enregistrée : la génération utilise le moteur local en attendant. Ajoute ta clé dans les Réglages (icône en haut à droite).")
     : "Moteur actif : Moteur local (inclus) — génération sur l'appareil, gratuite, sans compte. Rendu stylisé, pas une vraie IA. Change de moteur dans les Réglages (icône en haut à droite).";
-  ["engineLineC", "engineLineZone", "engineLineResult", "setEngineStatus"].forEach((id) => { const el = $(id); if (el) el.textContent = txt; });
+  ["engineLineC", "engineLineGen", "engineLineZone", "engineLineResult", "setEngineStatus"].forEach((id) => { const el = $(id); if (el) el.textContent = txt; });
+  try { updateFlowUI(); } catch (e) {}
   const bl = $("setEngineLocal"), ba = $("setEngineApi");
   if (bl) bl.classList.toggle("sel", engineCfg.engine === "local");
   if (ba) ba.classList.toggle("sel", engineCfg.engine === "api");
@@ -1212,7 +1249,7 @@ function initEngineUI() {
     engineCfg.chosen = true;
     saveEngineCfg();
     closeEngineGate();
-    toast("Moteur « Ma clé API » activé (OpenAI). « Générer le motif » et la retouche par zone utiliseront ta clé ; en cas d'échec, repli automatique sur le moteur local.");
+    toast("Moteur « Ma clé API » activé (OpenAI). La génération de l'étape 3 — le tatouage dessiné directement dans la photo — et la retouche par zone utiliseront ta clé ; en cas d'échec, repli automatique sur le moteur local.");
   });
   wireTestKey("gateTestKey", "gateKey", "gateKeyStatus");
   wireTestKey("setTestKey", "setKey", "setKeyStatus");
@@ -1252,20 +1289,7 @@ function initEngineUI() {
   });
   refreshEngineUI();
 }
-/* --- Appels OpenAI (clé du client) : génération de motif et édition de zone --- */
-async function openaiGenerateMotif(text) {
-  const prompt = "Tattoo flash design, a single tattoo motif on a plain pure white background, tattoo style: " + state.style + ". Subject and details: " + text + ". Bold clean outlines, professional tattoo artwork, centered, no person, no skin, no photo, no watermark.";
-  const r = await fetch("https://api.openai.com/v1/images/generations", {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + engineCfg.apiKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: "gpt-image-1", prompt: prompt, size: "1024x1024" })
-  });
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  const j = await r.json();
-  const b64 = j && j.data && j.data[0] && j.data[0].b64_json;
-  if (!b64) throw new Error("réponse vide");
-  return "data:image/png;base64," + b64;
-}
+/* --- Appels OpenAI (clé du client) : édition d'image (zone et photo entière) --- */
 function dataUrlToBlob(dataUrl) {
   const parts = dataUrl.split(",");
   const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/png";
@@ -1320,10 +1344,40 @@ async function openaiEditZone(baseDataUrl, maskCanvas, promptText) {
   return "data:image/png;base64," + b64;
 }
 
+/* --- Étape 3 « Générer » façon ChatGPT : la PHOTO du client + le prompt partent
+   à l'API d'édition d'image, qui renvoie la photo avec le tatouage dessiné
+   dedans, sur la peau. Aucun masque : c'est la photo entière qui est éditée. --- */
+async function openaiTattooInPhoto(photoDataUrl, promptText) {
+  const baseImg = await loadImage(photoDataUrl);
+  const W = baseImg.naturalWidth, H = baseImg.naturalHeight;
+  const bc = document.createElement("canvas");
+  bc.width = W; bc.height = H;
+  bc.getContext("2d").drawImage(baseImg, 0, 0);
+  const size = W > H * 1.15 ? "1536x1024" : (H > W * 1.15 ? "1024x1536" : "1024x1024");
+  const fullPrompt = "Edit this exact photo. Add ONE realistic tattoo on the person's skin, exactly as described here: " + promptText + ". Tattoo style: " + state.style + ". The tattoo must look like real ink in the skin: it follows the body's curves, the skin texture, the light and the shadows of the photo. Place it on the body part named in the description; if none is named, place it on the most visible skin area. Keep the person, the face, the pose, the clothes, the background and every other detail of the photo strictly identical. Photorealistic result, same framing as the original photo.";
+  const fd = new FormData();
+  fd.append("model", "gpt-image-1");
+  fd.append("prompt", fullPrompt);
+  fd.append("size", size);
+  fd.append("image", await canvasToBlobPng(bc), "photo.png");
+  const r = await fetch("https://api.openai.com/v1/images/edits", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + engineCfg.apiKey },
+    body: fd
+  });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json();
+  const b64 = j && j.data && j.data[0] && j.data[0].b64_json;
+  if (!b64) throw new Error("réponse vide");
+  return "data:image/png;base64," + b64;
+}
+
 /* ================= État ================= */
 const state = {
   photo: null,
   photoImg: null,
+  aiPhoto: null,
+  aiImg: null,
   motif: null,
   motifImg: null,
   style: "Trash Polka",
@@ -1557,12 +1611,14 @@ async function chooseMotif(f) {
   try {
     state.motifImg = await loadImage(f.src);
     state.motif = { name: f.nom, src: f.src, custom: false };
+    state.aiPhoto = null;
+    state.aiImg = null;
     if (f.style && f.style !== state.style) selectStyle(f.style);
     refreshFlashSelection();
     drawStage();
     onWorkChanged();
-    toast("Motif « " + f.nom + " » (" + f.style + ") sélectionné et posé sur la photo. Règle sa place à l'étape 3.");
-    const t3 = $("step3Title");
+    toast("Motif « " + f.nom + " » (" + f.style + ") sélectionné et posé sur la photo. Règle sa place à l'étape 4.");
+    const t3 = $("step4Title");
     if (t3) setTimeout(() => t3.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
   } catch (e) {
     toast("Ce motif n'a pas pu être chargé.");
@@ -1624,6 +1680,8 @@ async function preparePhoto(file) {
 async function setPhoto(p) {
   state.photo = p;
   state.photoImg = await loadImage(p.dataUrl);
+  state.aiPhoto = null;
+  state.aiImg = null;
   $("photoEmpty").classList.add("hidden");
   stage.classList.remove("hidden");
   drawStage();
@@ -1640,7 +1698,7 @@ $("filePhoto").addEventListener("change", async (e) => {
   try {
     await setPhoto(await preparePhoto(file));
     $("camError").classList.remove("show");
-    toast("Photo importée. Choisis un motif, puis place-le sur la photo.");
+    toast("Photo importée. Étape 2 : décris ton tatouage, ou choisis un motif existant.");
   } catch (err) { toast("Cette image n'a pas pu être lue."); }
 });
 $("btnDemo").addEventListener("click", async () => {
@@ -1662,11 +1720,13 @@ $("fileMotif").addEventListener("change", async (e) => {
     URL.revokeObjectURL(url);
     state.motifImg = await loadImage(d.dataUrl);
     state.motif = { name: (file.name || "Motif importé").replace(/\.[^.]+$/, ""), src: d.dataUrl, custom: true };
+    state.aiPhoto = null;
+    state.aiImg = null;
     refreshFlashSelection();
     drawStage();
     onWorkChanged();
-    toast("Photo de tatouage importée et posée sur la photo du client. Règle sa place à l'étape 3 — le mode de fusion « Produit » fond les fonds clairs dans la peau.");
-    const t3b = $("step3Title");
+    toast("Photo de tatouage importée et posée sur la photo du client. Règle sa place à l'étape 4 — le mode de fusion « Produit » fond les fonds clairs dans la peau.");
+    const t3b = $("step4Title");
     if (t3b) setTimeout(() => t3b.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
   } catch (err) { toast("Ce motif n'a pas pu être lu."); }
 });
@@ -1788,7 +1848,7 @@ $("compareRange").addEventListener("input", (e) => {
   drawResult();
 });
 
-/* Aperçu du haut (étape 1) : mêmes gestes que l'éditeur de l'étape 3 —
+/* Aperçu du haut (étape 1) : mêmes gestes que l'éditeur de l'étape 4 —
    glisser pour déplacer, pincement pour zoomer ET tourner, molette pour zoomer */
 (function stageGestures() {
   const pointers = new Map();
@@ -1920,18 +1980,21 @@ function refreshPlaceEditor() {
   if (!zone || !box) return;
   const hasPhoto = !!state.photoImg;
   const ready = !!(state.photoImg && state.motifImg);
+  const aiMode = !!(state.aiPhoto && !state.motifImg);
   zone.classList.toggle("no-photo", !hasPhoto);
   if (hasPhoto) {
-    const src = (state.photo && state.photo.dataUrl) || state.photoImg.src;
+    const src = aiMode ? state.aiPhoto : ((state.photo && state.photo.dataUrl) || state.photoImg.src);
     if (photo.getAttribute("src") !== src) photo.src = src;
   }
   box.classList.toggle("hidden", !ready);
-  empty.classList.toggle("gone", ready);
-  if (!ready) {
+  empty.classList.toggle("gone", ready || aiMode);
+  const aiNote = $("placeAiNote");
+  if (aiNote) aiNote.classList.toggle("hidden", !aiMode);
+  if (!ready && !aiMode) {
     empty.textContent = hasPhoto
-      ? "La photo est là. Choisis un tatouage à l'étape 2 (bibliothèque, photo importée ou description) : il apparaîtra ici, entouré de ses poignées, prêt à être déplacé, zoomé, étiré et tourné au doigt."
-      : "Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : le tatouage apparaîtra ici, entouré de ses poignées, prêt à être déplacé, zoomé, étiré et tourné au doigt.";
-  } else if (state.motif && tat.getAttribute("src") !== state.motif.src) {
+      ? "La photo est là. Décris ton tatouage à l'étape 2 ou choisis un motif existant, puis génère à l'étape 3 : le tatouage apparaîtra ici, entouré de ses poignées, prêt à être déplacé, zoomé, étiré et tourné au doigt."
+      : "Prends d'abord la photo (étape 1), puis décris ou choisis un tatouage (étape 2) et génère (étape 3) : le tatouage apparaîtra ici, entouré de ses poignées, prêt à être déplacé, zoomé, étiré et tourné au doigt.";
+  } else if (ready && state.motif && tat.getAttribute("src") !== state.motif.src) {
     tat.src = state.motif.src;
   }
   applyPlaceTransform();
@@ -2184,7 +2247,7 @@ function buildRealiste(img, style) {
 
 /* ================= Génération des 3 rendus ================= */
 $("btnGenerate").addEventListener("click", async () => {
-  if (!state.motifImg) { toast("Choisis d'abord un motif (flash intégré ou import)."); return; }
+  if (!state.motifImg && !state.aiPhoto) { toast("Choisis ou génère d'abord un tatouage (étapes 2 et 3)."); return; }
   if (!state.photoImg) { toast("Ajoute d'abord la photo du client pour le rendu « sur la personne »."); }
   const btn = $("btnGenerate");
   const label = btn.innerHTML;
@@ -2192,8 +2255,9 @@ $("btnGenerate").addEventListener("click", async () => {
   btn.textContent = "Génération en cours…";
   await new Promise((r) => setTimeout(r, 30));
   try {
-    state.renders.stencil = buildProStencil(state.motifImg);
-    state.renders.realiste = buildRealiste(state.motifImg, state.style);
+    const srcImg = state.motifImg || state.aiImg;
+    state.renders.stencil = buildProStencil(srcImg);
+    state.renders.realiste = buildRealiste(srcImg, state.style);
     if (state.photoImg) {
       state.renders.pose = currentPoseDataUrl();
     } else {
@@ -2571,82 +2635,170 @@ function hashText(s) { let h = 0; for (let i = 0; i < s.length; i++) { h = (h * 
 function updateMotifStatus() {
   const box = $("motifStatus");
   if (!box) return;
-  if (state.motif) {
+  if (state.aiPhoto && !state.motifImg) {
     box.classList.add("ok");
-    box.textContent = "Tatouage choisi : « " + state.motif.name + " » — style " + state.style + ". Il est posé sur la photo du client : règle sa place à l'étape 3, retouche-le à l'étape 4, compare le résultat à l'étape 5.";
+    box.textContent = "Tatouage généré par l'IA directement dans la photo du client (étape 3). Compare l'avant / après à l'étape 6, retouche-le par zone à l'étape 5 ou par prompt sur le résultat à l'étape 6.";
+  } else if (state.motif) {
+    box.classList.add("ok");
+    box.textContent = "Tatouage choisi : « " + state.motif.name + " » — style " + state.style + ". Il est posé sur la photo du client : règle sa place à l'étape 4, retouche-le à l'étape 5, compare le résultat à l'étape 6.";
   } else {
     box.classList.remove("ok");
-    box.textContent = "Aucun tatouage choisi pour le moment : choisis-en un ci-dessus, par la bibliothèque (A), par une photo (B) ou par une description (C).";
+    box.textContent = "Aucun tatouage pour le moment : décris-le à l'étape 2, ou choisis un motif existant, puis génère à l'étape 3.";
+  }
+  try { updateFlowUI(); } catch (e) {}
+}
+
+/* --- Parcours Studio en 3 étapes : barre de progression + Étape 3 « Générer » ---
+   Avec le moteur « Ma clé API » : la photo du client + le prompt partent à l'API
+   d'édition d'image (openaiTattooInPhoto) et la photo revient avec le tatouage
+   dessiné dedans ; elle devient l'image de travail (pile workStack), comparée à
+   la photo d'origine dans l'avant / après. Avec le moteur local : le motif décrit
+   est dessiné sur l'appareil puis posé sur la photo via l'éditeur de placement. */
+let promptGenCount = 0;
+let genBusy = false;
+
+function scrollToStep(id) {
+  const el = $(id);
+  if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+}
+
+function updateFlowUI() {
+  const pEl = $("promptInput");
+  const text = pEl ? pEl.value.trim() : "";
+  const s1 = !!state.photoImg;
+  const s2 = !!(text || state.motifImg || state.aiPhoto);
+  const s3 = !!(state.aiPhoto || state.motifImg);
+  [["fs1", s1, !s1], ["fs2", s2, s1 && !s2], ["fs3", s3, s1 && s2 && !s3]].forEach((row) => {
+    const el = $(row[0]);
+    if (!el) return;
+    el.classList.toggle("done", !!row[1]);
+    el.classList.toggle("current", !!row[2]);
+    const n = el.querySelector(".n");
+    if (n) n.textContent = row[1] ? "✓" : row[0].slice(2);
+  });
+  const ex = $("genExplain");
+  if (ex) {
+    ex.innerHTML = apiReady()
+      ? "<strong style=\"color:var(--text)\">Comme dans ChatGPT, mais sans sortir de l'application :</strong> ta photo (étape 1) et ta description (étape 2) partent chez OpenAI avec ta clé, et l'IA redessine le tatouage <strong style=\"color:var(--text)\">directement sur la peau, dans la photo</strong>. La photo générée devient ton image de travail : avant / après à l'étape 6, retouches aux étapes 5 et 6."
+      : (engineCfg.engine === "api"
+        ? "Moteur « Ma clé API » choisi, mais <strong style=\"color:var(--text)\">aucune clé enregistrée</strong> : la génération se fera avec le moteur local. Pour générer le tatouage directement dans la photo, comme dans ChatGPT, enregistre ta clé OpenAI dans les Réglages (icône en haut à droite)."
+        : "<strong style=\"color:var(--text)\">Moteur local :</strong> le motif décrit à l'étape 2 est dessiné sur l'appareil, puis posé sur la photo — tu l'ajustes au doigt à l'étape 4 (déplacer, zoomer, étirer, tourner). <strong style=\"color:var(--text)\">La génération IA réaliste, directement dans la photo comme dans ChatGPT, passe par ta clé API personnelle</strong> — moteur « Ma clé API » dans les Réglages.");
+  }
+  const lbl = $("btnStudioGenLabel");
+  if (lbl && !genBusy) {
+    lbl.textContent = state.aiPhoto ? "Régénérer le tatouage dans la photo"
+      : (text && apiReady()) ? "Générer le tatouage dans ma photo"
+      : text ? "Générer le motif"
+      : state.motifImg ? "Placer le tatouage sur la photo"
+      : "Générer";
   }
 }
 
-/* --- Voie C : génération du motif depuis la description --- */
-let promptGenCount = 0;
-$("btnPromptGen").addEventListener("click", async () => {
-  const text = $("promptInput").value.trim();
-  if (!text) { toast("Décris d'abord le tatouage voulu dans le champ ci-dessus, puis touche « Générer le motif »."); $("promptInput").focus(); return; }
+async function generateLocalMotif(text) {
   const st = STYLE_INDEX[state.style];
-  if (!st) { toast("Choisis d'abord un style à la voie A."); return; }
-  if (apiReady()) {
-    const gBtn = $("btnPromptGen");
-    const gLabel = gBtn.innerHTML;
-    gBtn.disabled = true;
-    gBtn.textContent = "Génération IA en cours (OpenAI)…";
-    try {
-      const apiSrc = await openaiGenerateMotif(text);
-      const apiImg = await loadImage(apiSrc);
-      state.motifImg = apiImg;
-      const apiLabel = "Motif IA — " + state.style;
-      state.motif = { name: apiLabel + " (généré par IA)", src: apiSrc, custom: true };
-      $("genPreviewImg").src = apiSrc;
-      $("genPreviewName").textContent = apiLabel;
-      $("genPreview").classList.remove("hidden");
-      refreshFlashSelection();
-      drawStage();
-      onWorkChanged();
-      toast("Motif généré par l'IA de ton fournisseur (OpenAI) : « " + apiLabel + " ». Il est posé sur la photo — déplace-le, zoome-le et tourne-le au doigt à l'étape 3.");
-      const t3api = $("step3Title");
-      if (t3api) setTimeout(() => t3api.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
-      return;
-    } catch (e) {
-      toast("L'API OpenAI n'a pas répondu (" + apiErrText(e) + "). Repli sur le moteur local : le motif est dessiné sur l'appareil.");
-    } finally {
-      gBtn.disabled = false;
-      gBtn.innerHTML = gLabel;
-    }
-  } else if (engineCfg.engine === "api" && !engineCfg.apiKey) {
-    toast("Moteur « Ma clé API » choisi mais aucune clé enregistrée : génération avec le moteur local. Ajoute ta clé dans les Réglages (icône en haut à droite).");
-  }
+  if (!st) throw new Error("style inconnu");
   let candidates = subjectsFromPrompt(text);
   if (!candidates.length) candidates = Object.keys(SUBJECTS);
   promptGenCount++;
   const key = candidates[(hashText(text) + promptGenCount - 1) % candidates.length];
   let src = motifSrc(st, SUBJECTS[key]);
-  try {
-    let img = await loadImage(src);
-    if (promptGenCount % 2 === 0 && key.indexOf("lettre-") !== 0) {
-      const fc = document.createElement("canvas");
-      fc.width = img.naturalWidth; fc.height = img.naturalHeight;
-      const fx = fc.getContext("2d");
-      fx.translate(fc.width, 0); fx.scale(-1, 1);
-      fx.drawImage(img, 0, 0);
-      src = fc.toDataURL("image/png");
-      img = await loadImage(src);
+  let img = await loadImage(src);
+  if (promptGenCount % 2 === 0 && key.indexOf("lettre-") !== 0) {
+    const fc = document.createElement("canvas");
+    fc.width = img.naturalWidth; fc.height = img.naturalHeight;
+    const fx = fc.getContext("2d");
+    fx.translate(fc.width, 0); fx.scale(-1, 1);
+    fx.drawImage(img, 0, 0);
+    src = fc.toDataURL("image/png");
+    img = await loadImage(src);
+  }
+  return { src: src, img: img, label: (SUBJECT_LABELS[key] || "Motif") + " — " + state.style };
+}
+
+$("btnStudioGen").addEventListener("click", async () => {
+  if (genBusy) return;
+  const btn = $("btnStudioGen");
+  const lbl = $("btnStudioGenLabel");
+  const status = $("genStatus");
+  const text = $("promptInput").value.trim();
+  if (!state.photoImg) { toast("Étape 1 d'abord : prends ou importe la photo du client."); scrollToStep("step1Title"); return; }
+  if (!text && !state.motifImg && !state.aiPhoto) { toast("Étape 2 : décris ton tatouage dans le grand champ, ou choisis un motif existant."); scrollToStep("step2Title"); $("promptInput").focus(); return; }
+  if (apiReady() && text) {
+    genBusy = true;
+    btn.disabled = true;
+    lbl.textContent = "Génération IA en cours…";
+    status.textContent = "Ta photo et ta description sont chez OpenAI : le tatouage se dessine directement dans la photo. Ça prend quelques secondes…";
+    let apiOk = false;
+    try {
+      const resUrl = await openaiTattooInPhoto(state.photo.dataUrl, text);
+      const rImg = await loadImage(resUrl);
+      const rc = document.createElement("canvas");
+      rc.width = rImg.naturalWidth; rc.height = rImg.naturalHeight;
+      rc.getContext("2d").drawImage(rImg, 0, 0);
+      const jpg = rc.toDataURL("image/jpeg", 0.92);
+      state.aiPhoto = jpg;
+      state.aiImg = await loadImage(jpg);
+      state.motif = { name: "Tatouage IA dans la photo — " + state.style, src: jpg, custom: true };
+      workStack = [jpg];
+      workHistory = ["Génération IA dans la photo : " + text];
+      lassoPts = [];
+      $("genPhotoImg").src = jpg;
+      $("genPhotoWrap").classList.remove("hidden");
+      $("genPreview").classList.add("hidden");
+      status.textContent = "Photo générée par l'IA : le tatouage est dans la photo. Compare l'avant / après à l'étape 6.";
+      refreshPlaceEditor();
+      drawEditCanvas();
+      drawResult();
+      renderEditHistory();
+      updateZoneState();
+      updateMotifStatus();
+      toast("C'est fait : le tatouage a été généré directement dans ta photo, comme dans ChatGPT. Compare l'avant / après à l'étape 6.");
+      apiOk = true;
+    } catch (e) {
+      status.textContent = "";
+      toast("L'API OpenAI n'a pas répondu (" + apiErrText(e) + "). Repli sur le moteur local : le motif est dessiné sur l'appareil, puis posé sur la photo.");
+    } finally {
+      genBusy = false;
+      btn.disabled = false;
+      try { updateFlowUI(); } catch (e) {}
     }
-    state.motifImg = img;
-  } catch (e) { toast("La génération du motif a échoué sur cet appareil. Réessaie."); return; }
-  const label = (SUBJECT_LABELS[key] || "Motif") + " — " + state.style;
-  state.motif = { name: label + " (généré)", src: src, custom: true };
-  $("genPreviewImg").src = src;
-  $("genPreviewName").textContent = label;
-  $("genPreview").classList.remove("hidden");
-  refreshFlashSelection();
-  drawStage();
-  onWorkChanged();
-  toast("Motif généré : « " + label + " ». Il est posé sur la photo — règle sa place à l'étape 3. Touche « Générer le motif » à nouveau pour une variante.");
-  const t3 = $("step3Title");
-  if (t3) setTimeout(() => t3.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+    if (apiOk) { scrollToStep("step6Title"); return; }
+  } else if (engineCfg.engine === "api" && !engineCfg.apiKey && text) {
+    toast("Moteur « Ma clé API » choisi mais aucune clé enregistrée : génération avec le moteur local. Ajoute ta clé dans les Réglages (icône en haut à droite) pour générer directement dans la photo.");
+  }
+  if (text) {
+    genBusy = true;
+    btn.disabled = true;
+    lbl.textContent = "Génération du motif…";
+    try {
+      const g = await generateLocalMotif(text);
+      state.aiPhoto = null;
+      state.aiImg = null;
+      state.motifImg = g.img;
+      state.motif = { name: g.label + " (généré)", src: g.src, custom: true };
+      $("genPreviewImg").src = g.src;
+      $("genPreviewName").textContent = g.label;
+      $("genPreview").classList.remove("hidden");
+      $("genPhotoWrap").classList.add("hidden");
+      status.textContent = "Motif dessiné localement dans le style « " + state.style + " » : pose-le et ajuste-le au doigt à l'étape 4. Pour un tatouage généré directement dans la photo, de façon réaliste, active « Ma clé API » dans les Réglages.";
+      refreshFlashSelection();
+      drawStage();
+      onWorkChanged();
+      toast("Motif généré : « " + g.label + " ». Il est posé sur la photo — règle sa place à l'étape 4. Modifie la description et régénère pour une variante.");
+      scrollToStep("step4Title");
+    } catch (e) {
+      toast("La génération du motif a échoué sur cet appareil. Réessaie.");
+    } finally {
+      genBusy = false;
+      btn.disabled = false;
+      try { updateFlowUI(); } catch (e) {}
+    }
+    return;
+  }
+  if (state.aiPhoto) { scrollToStep("step6Title"); return; }
+  if (state.motifImg) { toast("Le tatouage choisi est prêt : place-le sur la photo à l'étape 4."); scrollToStep("step4Title"); }
 });
+$("promptInput").addEventListener("input", () => { try { updateFlowUI(); } catch (e) {} });
 
 /* --- Image de travail : toujours remodifiable, avec historique --- */
 let workStack = [];
@@ -2655,9 +2807,10 @@ let lassoPts = [];
 let workBusy = false;
 let resultSeq = 0;
 
-function workReady() { return !!(state.photoImg && state.motifImg); }
+function workReady() { return !!(state.photoImg && (state.motifImg || state.aiPhoto)); }
 function currentPoseDataUrl() {
   if (workStack.length) return workStack[workStack.length - 1];
+  if (state.aiPhoto) return state.aiPhoto;
   if (!state.photoImg) return null;
   const c = document.createElement("canvas");
   drawComposite(c, state.photoImg, state.motifImg, state.settings, 0);
@@ -2667,6 +2820,8 @@ function onWorkChanged() {
   workStack = [];
   workHistory = [];
   lassoPts = [];
+  const gw = $("genPhotoWrap");
+  if (gw && !state.aiPhoto) gw.classList.add("hidden");
   refreshPlaceEditor();
   updateMotifStatus();
   drawEditCanvas();
@@ -2675,7 +2830,7 @@ function onWorkChanged() {
   updateZoneState();
 }
 
-/* --- Étape 5 : résultat avant / après --- */
+/* --- Étape 6 : résultat avant / après --- */
 function drawBeforeClip(ctx, W, H) {
   const pct = Math.min(100, Math.max(0, state.compare)) / 100;
   if (pct <= 0 || !state.photoImg) return;
@@ -2741,7 +2896,7 @@ $("btnResultDl").addEventListener("click", () => {
   toast("Image « après » téléchargée.");
 });
 
-/* --- Étape 4 : image de travail + lasso --- */
+/* --- Étape 5 : image de travail + lasso --- */
 function drawEditCanvas() {
   const ready = workReady();
   $("editEmpty").classList.toggle("gone", ready);
@@ -2827,8 +2982,8 @@ function updateZoneState() {
 $("btnZoneClear").addEventListener("click", () => { lassoPts = []; drawLasso(); updateZoneState(); });
 
 /* --- Retouche de zone : moteur local, masque doux, reste de l'image intact --- */
-/* Retouche par prompt, partagée entre l'étape 4 (zone entourée obligatoire)
-   et l'étape 5 (résultat : zone entourée si elle existe, sinon image entière).
+/* Retouche par prompt, partagée entre l'étape 5 (zone entourée obligatoire)
+   et l'étape 6 (résultat : zone entourée si elle existe, sinon image entière).
    Le résultat devient la nouvelle base de la pile : enchaînable, annulable. */
 async function performRetouch(prompt, useLasso, btn) {
   workBusy = true;
@@ -2856,7 +3011,7 @@ async function performRetouch(prompt, useLasso, btn) {
         drawResult();
         renderEditHistory();
         updateZoneState();
-        toast("Retouche IA appliquée " + (zone ? "à la zone" : "à toute l'image") + " : « " + prompt + " » (via ta clé OpenAI). L'image mise à jour devient ta nouvelle base — compare-la à l'étape 5, ou continue à la retoucher.");
+        toast("Retouche IA appliquée " + (zone ? "à la zone" : "à toute l'image") + " : « " + prompt + " » (via ta clé OpenAI). L'image mise à jour devient ta nouvelle base — compare-la à l'étape 6, ou continue à la retoucher.");
         apiDone = true;
       } catch (e) {
         toast("L'API OpenAI n'a pas répondu (" + apiErrText(e) + "). Repli sur le moteur local pour cette retouche.");
@@ -2923,7 +3078,7 @@ async function performRetouch(prompt, useLasso, btn) {
     drawResult();
     renderEditHistory();
     updateZoneState();
-    toast("Retouche appliquée " + (zone ? "à la zone" : "à toute l'image") + " : « " + prompt + " ». L'image mise à jour devient ta nouvelle base — compare-la à l'étape 5, ou continue à la retoucher.");
+    toast("Retouche appliquée " + (zone ? "à la zone" : "à toute l'image") + " : « " + prompt + " ». L'image mise à jour devient ta nouvelle base — compare-la à l'étape 6, ou continue à la retoucher.");
     }
   } catch (e) {
     toast("La retouche a échoué sur cet appareil. Réessaie.");
@@ -2941,7 +3096,7 @@ $("btnZoneApply").addEventListener("click", async () => {
   if (!prompt) { toast("Décris le changement à faire dans la zone (le champ juste au-dessus), puis applique."); $("zonePrompt").focus(); return; }
   await performRetouch(prompt, true, $("btnZoneApply"));
 });
-/* --- Étape 5 : modifier le résultat par prompt, et rouvrir l'éditeur dessus --- */
+/* --- Étape 6 : modifier le résultat par prompt, et rouvrir l'éditeur dessus --- */
 $("btnResultPrompt").addEventListener("click", async () => {
   if (workBusy) return;
   if (!workReady()) { toast("Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : le résultat apparaîtra ici."); return; }
@@ -2951,9 +3106,15 @@ $("btnResultPrompt").addEventListener("click", async () => {
 });
 $("btnResultEdit").addEventListener("click", () => {
   if (!workReady()) { toast("Ajoute d'abord une photo (étape 1) et un tatouage (étape 2) : le résultat apparaîtra ici."); return; }
-  if (workStack.length > 1) toast("Éditeur rouvert à l'étape 3. Attention : réajuster le placement repart du tatouage posé et abandonne les retouches déjà appliquées au résultat.");
-  else toast("Éditeur rouvert à l'étape 3 : déplace, agrandis, étire et tourne le tatouage — le résultat se met à jour en direct.");
-  const t3 = $("step3Title");
+  if (state.aiPhoto && !state.motifImg) {
+    toast("Ce tatouage a été généré directement dans la photo : il n'y a pas de calque à déplacer. Ajuste-le par zone à l'étape 5, ou par prompt juste en dessous.");
+    const t5 = $("step5Title");
+    if (t5) setTimeout(() => t5.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    return;
+  }
+  if (workStack.length > 1) toast("Éditeur rouvert à l'étape 4. Attention : réajuster le placement repart du tatouage posé et abandonne les retouches déjà appliquées au résultat.");
+  else toast("Éditeur rouvert à l'étape 4 : déplace, agrandis, étire et tourne le tatouage — le résultat se met à jour en direct.");
+  const t3 = $("step4Title");
   if (t3) setTimeout(() => t3.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
 });
 $("btnUndoEdit").addEventListener("click", () => {
