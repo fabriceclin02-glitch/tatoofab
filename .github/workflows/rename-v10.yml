@@ -1,0 +1,17 @@
+name: Rename v10 to index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename v10 file to index.html
+        run: |
+          git config user.name "fabriceclin02-glitch"
+          git config user.email "fabriceclin02-glitch@users.noreply.github.com"
+          git mv tatoofab-index-v10.html index.html
+          git commit -m "TatooFab — parcours simple et génération gratuite intégrée"
+          git push
